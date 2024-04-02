@@ -14,8 +14,8 @@ class _Splash extends State<SplashScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Timer(Duration(seconds: 3), () {
-        Navigator.pushReplacementNamed(context, '/app');
+      Timer(Duration(seconds: 1), () {
+        Navigator.pushReplacementNamed(context, '/home');
       });
     });
   }

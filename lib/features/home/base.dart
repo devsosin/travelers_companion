@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:travelers_companion/global/components/nav/bottom_nav.dart';
+
+import '../auth/screens/login.dart';
+import '../map/screens/map.dart';
+import '../plan/screens/plan.dart';
+
+class BaseApp extends StatefulWidget {
+  const BaseApp({super.key});
+
+  @override
+  State<BaseApp> createState() => _BaseAppState();
+}
+
+class _BaseAppState extends State<BaseApp> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _screens = [
+    MapScreen(),
+    PlanScreen(),
+    LoginScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+        child: Scaffold(
+            body: IndexedStack(
+              index: _selectedIndex,
+              children: _screens,
+            ),
+            bottomNavigationBar: ClipRRect(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                child: BottomNavComp(
+                    selected: _selectedIndex, onSelect: _onItemTapped))));
+  }
+}
