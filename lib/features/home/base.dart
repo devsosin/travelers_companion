@@ -31,10 +31,16 @@ class _BaseAppState extends State<BaseApp> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
-            body: IndexedStack(
-              index: _selectedIndex,
-              children: _screens,
+            body: GestureDetector(
+              onTap: () {
+                FocusScope.of(context).unfocus();
+              },
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: _screens,
+              ),
             ),
+            resizeToAvoidBottomInset: false,
             bottomNavigationBar: ClipRRect(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                 child: BottomNavComp(

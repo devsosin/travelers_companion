@@ -54,6 +54,7 @@ class _MapState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       floatingActionButton: Visibility(
         visible: !_showGallery,
         child: FloatingActionButton(
@@ -145,7 +146,7 @@ class _MapState extends State<MapScreen> {
               child: AnimatedContainer(
                 width: _modalWidth,
                 height: _modalHeight,
-                duration: const Duration(seconds: 1),
+                duration: const Duration(milliseconds: 600),
                 curve: Curves.fastOutSlowIn,
                 padding: EdgeInsets.all(5.0),
                 // modal

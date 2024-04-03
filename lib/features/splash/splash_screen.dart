@@ -25,23 +25,26 @@ class _Splash extends State<SplashScreen> {
     return const MaterialApp(
       home: Scaffold(
           body: Column(children: [
-        Flexible(
+        SizedBox(
+            height: 280,
             child: Padding(
-          padding: EdgeInsets.only(left: 40),
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '여행은 너와 함께',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '나란히 여행',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                )
-              ]),
-        )),
+              padding: EdgeInsets.only(left: 40),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '여행은 너와 함께',
+                      style:
+                          TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      '나란히 여행',
+                      style:
+                          TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    )
+                  ]),
+            )),
         Flexible(
             child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
