@@ -32,9 +32,7 @@ class _BaseAppState extends State<BaseApp> {
     return SafeArea(
         child: Scaffold(
             body: GestureDetector(
-              onTap: () {
-                FocusScope.of(context).unfocus();
-              },
+              onTap: () => FocusScope.of(context).unfocus(),
               child: IndexedStack(
                 index: _selectedIndex,
                 children: _screens,

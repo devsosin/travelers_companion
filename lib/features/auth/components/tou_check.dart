@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travelers_companion/global/components/buttons/checkbox_button.dart';
-import 'package:travelers_companion/global/components/modal/openup_modal.dart';
+import 'package:travelers_companion/global/components/modal/services/open_modal.dart';
 
 class TermsOfUseCheckes extends StatefulWidget {
   void Function(List<bool> x) onChanged;
@@ -52,13 +52,28 @@ class _TermsOfUseState extends State<TermsOfUseCheckes> {
             isChecked: _selectedValues[1],
             onClicked: () => _check(1),
             child: _ViewTermsButton(
-                onPressed: () => _openTransparentPage(context))),
+                onPressed: () => openModal(
+                    context,
+                    '이용약관',
+                    Container(
+                      height: 120,
+                      color: Colors.red,
+                      child: Text('hello'),
+                    )))),
         CheckBoxButtonComp(
             label: '(필수) 개인정보 수집 및 이용 동의',
             isChecked: _selectedValues[2],
             onClicked: () => _check(2),
             child: _ViewTermsButton(
-                onPressed: () => _openTransparentPage(context))),
+                onPressed: () => openModal(
+                      context,
+                      '이용약관',
+                      Container(
+                        height: 120,
+                        color: Colors.red,
+                        child: Text('hello'),
+                      ),
+                    ))),
         CheckBoxButtonComp(
             label: '(선택) 광고성 정보 수신 동의',
             isChecked: _selectedValues[3],
@@ -86,21 +101,4 @@ class _ViewTermsButton extends StatelessWidget {
         )),
         child: Text('보기', style: TextStyle(color: Color(0xFFDADADA))));
   }
-}
-
-void _openTransparentPage(BuildContext context) {
-  Route _createModal() {
-    return PageRouteBuilder(
-        opaque: false,
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            AnimatedModalPage(
-              child: Container(
-                height: 120,
-                color: Colors.red,
-                child: Text('hello'),
-              ),
-            ));
-  }
-
-  Navigator.of(context).push(_createModal());
 }

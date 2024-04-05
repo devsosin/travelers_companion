@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 class BaseLabelInputField extends StatefulWidget {
   final String label;
   final String hintText;
+  final int? maxLength;
   final TextInputType keyboardType;
   final bool isPassword;
   final void Function(String x) onChanged;
+  final void Function(String x)? onSubmitted;
 
-  // 값 받아오는 함수
   BaseLabelInputField(
       {super.key,
       required this.label,
       required this.hintText,
       required this.onChanged,
+      this.onSubmitted,
+      this.maxLength,
       this.keyboardType = TextInputType.text,
       this.isPassword = false});
 
@@ -43,16 +46,17 @@ class _InputState extends State<BaseLabelInputField> {
     setState(() {}); // 상태 갱신을 위해 setState를 호출합니다.
   }
 
-  void _handleInput(text) {
+  void _handleInput(x) {
     setState(() {
-      this.text = text;
-      widget.onChanged(text);
+      text = x;
+      widget.onChanged(x);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -63,23 +67,29 @@ class _InputState extends State<BaseLabelInputField> {
               color:
                   _focusNode.hasFocus ? Color(0xFFF14567) : Color(0xFF222222)),
         ),
-        TextField(
-          focusNode: _focusNode,
-          decoration: InputDecoration(
-            hintText: widget.hintText,
-            hintStyle: TextStyle(color: Color(0xFFDADADA)),
-            focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Color(0xFFF14567))),
-            enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                    color: text.isNotEmpty
-                        ? Color(0xFF222222)
-                        : Color(0xFFDADADA))),
-          ),
-          keyboardType: widget.keyboardType,
-          onChanged: _handleInput,
-          obscureText: widget.isPassword,
-        )
+        SizedBox(
+            height: 48.0,
+            child: TextField(
+              focusNode: _focusNode,
+              maxLength: widget.maxLength,
+              onSubmitted: widget.onSubmitted,
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.all(10.0),
+                counterText: '',
+                hintText: widget.hintText,
+                hintStyle: TextStyle(color: Color(0xFFDADADA)),
+                focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFFF14567))),
+                enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                        color: text.isNotEmpty
+                            ? Color(0xFF222222)
+                            : Color(0xFFDADADA))),
+              ),
+              keyboardType: widget.keyboardType,
+              onChanged: _handleInput,
+              obscureText: widget.isPassword,
+            ))
       ],
     );
   }
@@ -88,6 +98,7 @@ class _InputState extends State<BaseLabelInputField> {
 class EmailLabelInputField extends BaseLabelInputField {
   EmailLabelInputField({
     super.key,
+    super.maxLength,
     super.keyboardType = TextInputType.emailAddress,
     required super.label,
     required super.hintText,
@@ -98,6 +109,8 @@ class EmailLabelInputField extends BaseLabelInputField {
 class PasswordLabelInputField extends BaseLabelInputField {
   PasswordLabelInputField({
     super.key,
+    super.maxLength,
+    super.keyboardType = TextInputType.text,
     required super.label,
     required super.hintText,
     required super.onChanged,
@@ -108,6 +121,7 @@ class PasswordLabelInputField extends BaseLabelInputField {
 class PhoneLabelInputField extends BaseLabelInputField {
   PhoneLabelInputField({
     super.key,
+    super.maxLength,
     super.keyboardType = TextInputType.phone,
     required super.label,
     required super.hintText,

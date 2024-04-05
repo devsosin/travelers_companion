@@ -39,9 +39,7 @@ class _LoginState extends State<EmailLoginScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
-      appBar: AppBar(
-        title: Text('로그인'),
-      ),
+      appBar: AppBar(title: Text('로그인')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

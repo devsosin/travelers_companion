@@ -3,6 +3,7 @@ import 'package:travelers_companion/global/components/buttons/base_button.dart';
 
 import 'email_login.dart';
 import 'email_signup.dart';
+import 'phone_login.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -18,6 +19,13 @@ class LoginScreen extends StatelessWidget {
   void _openEmailSignupScreen(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => EmailSignupScreen()),
+    );
+  }
+
+  // 핸드폰 로그인 화면으로 이동하는 함수
+  void _openPhoneLoginScreen(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => PhoneLoginScreen()),
     );
   }
 
@@ -79,7 +87,7 @@ class LoginScreen extends StatelessWidget {
               height: 12,
             ),
             BaseButtonComp(
-              onClicked: () {},
+              onClicked: () => _openPhoneLoginScreen(context),
               label: '휴대폰번호로 로그인하기',
               iconColor: Colors.black,
               bgColor: Colors.white,

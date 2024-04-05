@@ -100,9 +100,7 @@ class _SignupState extends State<EmailSignupScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
-            appBar: AppBar(
-              title: Text('회원가입'),
-            ),
+            appBar: AppBar(title: Text('회원가입')),
             body: SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),

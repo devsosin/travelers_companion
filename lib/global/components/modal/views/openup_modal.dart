@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 
 class AnimatedModalPage extends StatefulWidget {
+  String title;
   Widget child;
 
-  AnimatedModalPage({super.key, required this.child});
+  AnimatedModalPage({super.key, required this.title, required this.child});
 
   @override
   _AnimatedModalPageState createState() => _AnimatedModalPageState();
@@ -73,10 +73,11 @@ class _AnimatedModalPageState extends State<AnimatedModalPage>
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: <Widget>[
-                                Text('이용약관', // title
+                                Text(widget.title, // title
                                     textAlign: TextAlign.left,
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.bold)),
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 20.0)),
                                 GestureDetector(
                                     onTap: _closeModal,
                                     child: Icon(Icons.close))
@@ -84,7 +85,10 @@ class _AnimatedModalPageState extends State<AnimatedModalPage>
                             ),
                           ),
                           Flexible(
-                            child: SingleChildScrollView(child: widget.child),
+                            child: Padding(
+                              padding: EdgeInsets.only(bottom: 16.0),
+                              child: SingleChildScrollView(child: widget.child),
+                            ),
                           )
                         ],
                       )),
