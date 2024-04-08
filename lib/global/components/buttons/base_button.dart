@@ -5,7 +5,8 @@ class BaseButtonComp extends StatelessWidget {
   final void Function() onClicked;
   final Color iconColor;
   final Color bgColor;
-  final String? imagePath;
+  final dynamic imagePath;
+  final bool hasborder;
 
   const BaseButtonComp({
     super.key,
@@ -14,6 +15,7 @@ class BaseButtonComp extends StatelessWidget {
     required this.iconColor,
     required this.bgColor,
     this.imagePath,
+    this.hasborder = false,
   });
 
   @override
@@ -25,7 +27,7 @@ class BaseButtonComp extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10.0),
           ).copyWith(
-            side: imagePath != null
+            side: hasborder
                 ? BorderSide(color: Color(0xFFDADADA))
                 : BorderSide(width: 0.0, color: Colors.white),
           ),
@@ -36,9 +38,11 @@ class BaseButtonComp extends StatelessWidget {
             if (imagePath != null)
               IconButton(
                 onPressed: onClicked,
-                icon: Image.asset(
-                  imagePath!,
-                ),
+                icon: imagePath is String
+                    ? Image.asset(
+                        imagePath!,
+                      )
+                    : Icon(imagePath),
                 iconSize: 24.0,
                 color: iconColor,
               ),

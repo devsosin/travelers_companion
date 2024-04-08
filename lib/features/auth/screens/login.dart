@@ -82,6 +82,7 @@ class LoginScreen extends StatelessWidget {
               iconColor: Colors.black,
               bgColor: Colors.white,
               imagePath: 'assets/icons/google.png',
+              hasborder: true,
             ),
             SizedBox(
               height: 12,
@@ -92,10 +93,9 @@ class LoginScreen extends StatelessWidget {
               iconColor: Colors.black,
               bgColor: Colors.white,
               imagePath: 'assets/icons/phone.png',
+              hasborder: true,
             ),
-            SizedBox(
-              height: 18,
-            ),
+            SizedBox(height: 18),
             Row(
               children: [
                 Spacer(),

@@ -20,7 +20,7 @@ class _LoginState extends State<EmailLoginScreen> {
 
   // 로그인 체크하여 전역상태에 전달
   void _loginWithEmail() {
-    print('로그인 실행 !!!!!' + _emailId + _emailPw);
+    print('로그인 실행 !!!!!$_emailId$_emailPw');
   }
 
   void _setEmail(String x) {
@@ -58,9 +58,7 @@ class _LoginState extends State<EmailLoginScreen> {
               iconColor: Colors.white,
               bgColor: Color(0xFFF14567),
             ),
-            SizedBox(
-              height: 24,
-            ),
+            SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [

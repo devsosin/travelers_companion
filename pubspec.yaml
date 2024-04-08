@@ -35,6 +35,11 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.6
   google_maps_flutter: ^2.6.0
+  custom_info_window: ^1.0.1
+  calendar_date_picker2: ^0.5.5
+  http: ^1.2.1
+  image_picker: ^1.0.7
+  flutter_cache_manager: ^3.3.1
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +59,8 @@ dev_dependencies:
 flutter:
   assets:
     - assets/icons/
+    - assets/samples/
+    - assets/countries/
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

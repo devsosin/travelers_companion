@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/global/constants/styles.dart';
 
 class CheckBoxButtonComp extends StatelessWidget {
   final String label;
@@ -23,14 +24,7 @@ class CheckBoxButtonComp extends StatelessWidget {
         style: TextButton.styleFrom(
                 padding: EdgeInsets.all(0.0),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap)
-            .copyWith(overlayColor: MaterialStateProperty.resolveWith<Color>(
-          (Set<MaterialState> states) {
-            if (states.contains(MaterialState.pressed)) {
-              return Colors.transparent;
-            }
-            return Colors.transparent;
-          },
-        )),
+            .copyWith(overlayColor: buttonClickTransparent),
         child: Row(
           children: <Widget>[
             Icon(Icons.check_circle,

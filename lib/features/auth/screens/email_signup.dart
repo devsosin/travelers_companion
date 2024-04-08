@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/features/auth/screens/signup_complete.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/label_inputs.dart';
 
@@ -30,13 +31,37 @@ class _SignupState extends State<EmailSignupScreen> {
 
   // 회원가입 (submitForm 컴포넌트로 통합 -> 일반화 -> dataFormat)
   void _signupWithEmail() {
-    if (!_enabled) return;
+    // if (!_enabled) return;
 
-    // 비밀번호 확인 체크
-    if (!(_emailPw == _emailPwConfirm)) return;
+    // // 비밀번호 확인 체크
+    // if (!(_emailPw == _emailPwConfirm)) return;
 
+    // 회원가입 성공 시
     print(
         '회원가입 !!!!$_emailId $_emailPw$_emailPwConfirm$_name$_phone$_termsOfUse');
+
+    Navigator.of(context).pop();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Navigator.of(context).push(PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            SignupCompleteScreen(emailId: _emailId),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          const begin = Offset(1.0, 0.0); // 시작점: 오른쪽
+          const end = Offset.zero; // 끝점: 중앙
+          const curve = Curves.ease;
+
+          var tween =
+              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          var offsetAnimation = animation.drive(tween);
+
+          return SlideTransition(
+            position: offsetAnimation,
+            child: child,
+          );
+        },
+      ));
+    });
   }
 
   void _checkFilled() {

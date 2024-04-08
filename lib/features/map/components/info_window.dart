@@ -1,0 +1,109 @@
+import 'package:custom_info_window/custom_info_window.dart';
+import 'package:flutter/material.dart';
+import 'package:travelers_companion/features/gallery/screens/gallery_form.dart';
+import 'package:travelers_companion/global/components/buttons/base_button.dart';
+import 'package:travelers_companion/global/constants/colors.dart';
+
+class InfoWindowComp extends StatelessWidget {
+  final CustomInfoWindowController controller;
+  const InfoWindowComp({super.key, required this.controller});
+
+  // 갤러리 생성 화면으로 이동하는 함수
+  void _openGalleryFormScreen(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => GalleryFormScreen()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: ShapeDecoration(
+        color: gray3Color,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(width: 1, color: gray2Color),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(5),
+          ),
+        ),
+        shadows: const [
+          BoxShadow(
+            color: Colors.black,
+            blurRadius: 4,
+            offset: Offset(0, 4),
+            spreadRadius: 0,
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // header
+          Container(
+            decoration: ShapeDecoration(
+              color: mainColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(5)),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Row(children: [
+                      Image.asset(
+                        'assets/countries/japan.png',
+                        width: 14.0,
+                      ),
+                      SizedBox(width: 12.0),
+                      Text('일본', style: TextStyle(color: gray3Color)),
+                    ]),
+                  ),
+                  Flexible(
+                      child: GestureDetector(
+                          onTap: () => controller.hideInfoWindow!(),
+                          child: Icon(Icons.close, color: gray3Color))),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 12.0),
+          // body
+          Center(
+              child: Text(
+            '오사카',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+          )),
+          SizedBox(height: 12.0),
+          // 버튼
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              children: [
+                Flexible(
+                    child: BaseButtonComp(
+                        onClicked: () {
+                          _openGalleryFormScreen(context);
+                        },
+                        label: '사진첩 추가',
+                        iconColor: mainColor,
+                        bgColor: subColor)),
+                SizedBox(width: 8.0),
+                Flexible(
+                    child: BaseButtonComp(
+                        onClicked: () {},
+                        label: '핀 등록',
+                        iconColor: mainColor,
+                        bgColor: subColor)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

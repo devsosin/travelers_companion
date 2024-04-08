@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/features/map/model/search.dart';
+import 'package:travelers_companion/global/components/buttons/badge_text_button.dart';
+import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/global/constants/styles.dart';
+
+import 'search_item.dart';
 
 class SearchComp extends StatefulWidget {
-  const SearchComp({super.key});
+  final void Function(double, double) changeLocation;
+
+  SearchComp({super.key, required this.changeLocation});
 
   @override
   _SearchState createState() => _SearchState();
 }
 
 class _SearchState extends State<SearchComp> {
-  FocusNode _focusNode = FocusNode();
+  final FocusNode _focusNode = FocusNode();
 
   bool _expand = false;
   String _searchText = '';
@@ -35,10 +43,7 @@ class _SearchState extends State<SearchComp> {
       height: _height,
       decoration: ShapeDecoration(
         color: Color(0xFFFEFEFE),
-        shape: RoundedRectangleBorder(
-          side: BorderSide(width: 1, color: Color(0xFFDADADA)),
-          borderRadius: BorderRadius.circular(10.0),
-        ),
+        shape: roundedBorder,
         shadows: const [
           BoxShadow(
             color: Color(0x3F000000),
@@ -48,14 +53,14 @@ class _SearchState extends State<SearchComp> {
           )
         ],
       ),
-      duration: const Duration(seconds: 1),
+      duration: const Duration(milliseconds: 600),
       curve: Curves.fastOutSlowIn,
       child: Column(children: [
         Row(children: [
           Visibility(
               child: IconButton(
-            icon: Icon(Icons.keyboard_arrow_left),
-            onPressed: () => expandSearch(false),
+            icon: Icon(_expand ? Icons.keyboard_arrow_left : Icons.menu),
+            onPressed: () => expandSearch(!_expand),
           )),
           SizedBox(
             width: 24,
@@ -71,9 +76,9 @@ class _SearchState extends State<SearchComp> {
                   border: InputBorder.none,
                   hintStyle: TextStyle(color: Color(0xFFDADADA))),
               focusNode: _focusNode,
-              onChanged: (txt) {
+              onChanged: (txt) => setState(() {
                 _searchText = txt;
-              },
+              }),
             ),
           )),
           Icon(Icons.search),
@@ -85,7 +90,10 @@ class _SearchState extends State<SearchComp> {
 
         Visibility(
           visible: _expand,
-          child: SearchExpand(),
+          child: SearchExpand(
+            searchText: _searchText,
+            changeLocation: widget.changeLocation,
+          ),
         )
       ]),
     );
@@ -93,7 +101,12 @@ class _SearchState extends State<SearchComp> {
 }
 
 class SearchExpand extends StatefulWidget {
-  const SearchExpand({super.key});
+  final void Function(double x, double y) changeLocation;
+
+  String searchText;
+
+  SearchExpand(
+      {super.key, required this.searchText, required this.changeLocation});
 
   @override
   _SearchExpandState createState() => _SearchExpandState();
@@ -106,20 +119,62 @@ class _SearchExpandState extends State<SearchExpand> {
   }
 
   @override
+  void didUpdateWidget(covariant SearchExpand oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.searchText != widget.searchText) {
+      setState(() {});
+    }
+  }
+
+  List<SearchItem> countries = [
+    SearchItem(text: '오사카', x: 37.715133, y: 126.734086),
+    SearchItem(text: '오사카', x: 37.715133, y: 126.734086),
+    SearchItem(text: '오사카', x: 37.715133, y: 126.734086),
+    SearchItem(text: '오사카', x: 37.715133, y: 126.734086),
+    SearchItem(text: '오사카', x: 37.715133, y: 126.734086),
+    SearchItem(text: '오사카', x: 37.715133, y: 126.734086),
+  ];
+
+  @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(5.0),
-        // 기본 - 최근 여행 뱃지
+        child: SingleChildScrollView(
+      padding: EdgeInsets.all(5.0),
+      // 기본 - 최근 여행 뱃지
+      child: Padding(
+        padding: EdgeInsets.all(16.0),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: List.generate(10, ((index) {
-              return Icon(
-                Icons.search,
-                size: 96.0,
-              );
-            }))),
+            children: widget.searchText.isNotEmpty
+                ? countries
+                    .where((SearchItem country) =>
+                        country.text.startsWith(widget.searchText))
+                    .map((SearchItem item) => SearchItemComp(
+                        text: item.text,
+                        onClick: () => widget.changeLocation(item.x, item.y)))
+                    .toList()
+                : [
+                    // 테마들
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('최근 같이 여행가기 좋은 도시',
+                            style: TextStyle(color: gray1Color)),
+                        SizedBox(
+                          height: 16.0,
+                        ),
+                        Wrap(
+                          children: [
+                            TextBadgeButtonComp(
+                                onPressed: () {},
+                                label: '오사카',
+                                textColor: gray1Color)
+                          ],
+                        )
+                      ],
+                    ),
+                  ]),
       ),
-    );
+    ));
   }
 }

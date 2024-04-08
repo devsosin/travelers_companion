@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:travelers_companion/features/auth/components/tou_check.dart';
 import 'package:travelers_companion/global/components/label_button.dart';
 import 'package:travelers_companion/global/components/label_inputs.dart';
 import 'package:travelers_companion/global/components/modal/services/open_modal.dart';
+import 'package:travelers_companion/global/constants/styles.dart';
 
 import '../components/toc_modal.dart';
 
@@ -74,9 +74,7 @@ class _LoginState extends State<PhoneLoginScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
-            appBar: AppBar(
-              title: Text('휴대폰 번호 인증'),
-            ),
+            appBar: AppBar(title: Text('휴대폰 번호 인증')),
             body: GestureDetector(
                 onTap: () {
                   FocusScope.of(context).unfocus();
@@ -113,20 +111,9 @@ class _LoginState extends State<PhoneLoginScreen> {
                                                     alignment:
                                                         Alignment.centerLeft,
                                                     // 클릭했을 때 색깔 설정
-                                                  ).copyWith(overlayColor:
-                                                      MaterialStateProperty
-                                                          .resolveWith<Color>(
-                                                    (Set<MaterialState>
-                                                        states) {
-                                                      if (states.contains(
-                                                          MaterialState
-                                                              .pressed)) {
-                                                        return Colors
-                                                            .transparent;
-                                                      }
-                                                      return Colors.transparent;
-                                                    },
-                                                  )),
+                                                  ).copyWith(
+                                                      overlayColor:
+                                                          buttonClickTransparent),
                                                   onPressed: () {
                                                     // 여기서 선택된 값 받기
                                                     _setMobileCarrier(
