@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/features/auth/screens/auth.dart';
 import 'package:travelers_companion/global/components/nav/bottom_nav.dart';
 
-import '../auth/screens/login.dart';
 import '../map/screens/map.dart';
 import '../plan/screens/plan.dart';
 
@@ -15,10 +15,12 @@ class BaseApp extends StatefulWidget {
 class _BaseAppState extends State<BaseApp> {
   int _selectedIndex = 0;
 
+  // login check
+
   final List<Widget> _screens = [
     MapScreen(),
     PlanScreen(),
-    LoginScreen(),
+    AuthScreen(),
   ];
 
   void _onItemTapped(int index) {

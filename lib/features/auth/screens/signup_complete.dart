@@ -78,7 +78,9 @@ class SignupCompleteScreen extends StatelessWidget {
                       ],
                     ),
                     BaseButtonComp(
-                        onClicked: () {},
+                        onClicked: () {
+                          Navigator.of(context).pop();
+                        },
                         label: '홈으로 이동',
                         iconColor: gray3Color,
                         bgColor: mainColor)

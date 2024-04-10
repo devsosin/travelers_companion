@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/features/auth/controllers/email_signup.dart';
 import 'package:travelers_companion/features/auth/screens/signup_complete.dart';
+import 'package:travelers_companion/features/auth/services/email_signup.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/label_inputs.dart';
 
@@ -22,6 +24,8 @@ class _SignupState extends State<EmailSignupScreen> {
   List<bool> _termsOfUse = [false, false, false, false];
   bool _enabled = false;
 
+  final emailSignupController = EmailSignupController(EmailSignupService());
+
   // 입력시 오류 처리
 
   @override
@@ -30,15 +34,18 @@ class _SignupState extends State<EmailSignupScreen> {
   }
 
   // 회원가입 (submitForm 컴포넌트로 통합 -> 일반화 -> dataFormat)
-  void _signupWithEmail() {
-    // if (!_enabled) return;
-
-    // // 비밀번호 확인 체크
-    // if (!(_emailPw == _emailPwConfirm)) return;
-
-    // 회원가입 성공 시
+  void _signupWithEmail() async {
     print(
-        '회원가입 !!!!$_emailId $_emailPw$_emailPwConfirm$_name$_phone$_termsOfUse');
+        '회원가입 --- $_emailId $_emailPw$_emailPwConfirm$_name$_phone$_termsOfUse');
+
+    // 에러 발생
+    try {
+      await emailSignupController.saveUser(_emailId, _emailPw, _emailPwConfirm,
+          _name, _phone, _termsOfUse[_termsOfUse.length - 1]);
+    } catch (e) {
+      print(e);
+      return;
+    }
 
     Navigator.of(context).pop();
 

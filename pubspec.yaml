@@ -40,6 +40,9 @@ dependencies:
   http: ^1.2.1
   image_picker: ^1.0.7
   flutter_cache_manager: ^3.3.1
+  flutter_dotenv: ^5.1.0
+  flutter_secure_storage: ^9.0.0
+  provider: ^6.1.2
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +61,7 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   assets:
+    - assets/
     - assets/icons/
     - assets/samples/
     - assets/countries/

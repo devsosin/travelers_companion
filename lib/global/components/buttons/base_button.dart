@@ -24,6 +24,7 @@ class BaseButtonComp extends StatelessWidget {
         style: TextButton.styleFrom(
           minimumSize: Size(double.infinity, 48.0),
           backgroundColor: bgColor, // 버튼 배경색 설정
+          // padding: EdgeInsets.all(0.0), 패딩 제거
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10.0),
           ).copyWith(
@@ -39,11 +40,10 @@ class BaseButtonComp extends StatelessWidget {
               IconButton(
                 onPressed: onClicked,
                 icon: imagePath is String
-                    ? Image.asset(
-                        imagePath!,
-                      )
+                    ? Image.asset(imagePath!)
                     : Icon(imagePath),
                 iconSize: 24.0,
+                padding: EdgeInsets.all(0.0),
                 color: iconColor,
               ),
             Expanded(

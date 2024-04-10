@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:travelers_companion/features/auth/controllers/user.dart';
+import 'package:travelers_companion/features/auth/services/user.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/inputs.dart';
+import 'package:travelers_companion/providers/user.dart';
+
+import '../model/user_req.dart';
 
 class EmailLoginScreen extends StatefulWidget {
   EmailLoginScreen({super.key});
@@ -13,14 +19,27 @@ class _LoginState extends State<EmailLoginScreen> {
   String _emailId = "";
   String _emailPw = "";
 
+  final userController = UserController(UserService());
+
   @override
   void initState() {
     super.initState();
   }
 
   // 로그인 체크하여 전역상태에 전달
-  void _loginWithEmail() {
+  void _loginWithEmail() async {
     print('로그인 실행 !!!!!$_emailId$_emailPw');
+    EmailLoginRequest _loginReq =
+        EmailLoginRequest(emailId: _emailId, emailPw: _emailPw);
+
+    try {
+      userController.loginWithEmail(_loginReq).then((value) {
+        context.read<UserProvider>().login();
+        Navigator.of(context).pop();
+      });
+    } catch (e) {
+      print(e);
+    }
   }
 
   void _setEmail(String x) {

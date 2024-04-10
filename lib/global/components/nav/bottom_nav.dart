@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:travelers_companion/providers/user.dart';
 import '../buttons/icon_button.dart';
 import 'model/bottom_item.dart';
 
@@ -31,26 +33,31 @@ class _BottomNavState extends State<BottomNavComp> {
 
   @override
   Widget build(BuildContext context) {
-    return BottomAppBar(
-        height: 60.0,
-        padding: EdgeInsets.all(0.0),
-        child: Row(
-          children: [
-            Spacer(), // 좌측 공간
-            ...List.generate(_bottomItems.length, (index) {
-              return IconButtonComp(
-                label: _bottomItems[index].name,
-                icon: _bottomItems[index].icon,
-                iconColor: widget.selected == index
-                    ? Color(0xFFF14567)
-                    : Color(0xFF222222),
-                onSelect: () {
-                  widget.onSelect(index);
-                },
-              );
-            }),
-            Spacer(), // 우측 공간
-          ],
-        ));
+    return ChangeNotifierProvider(
+      create: (BuildContext context) => UserProvider(),
+      child: BottomAppBar(
+          height: 60.0,
+          padding: EdgeInsets.all(0.0),
+          child: Row(
+            children: [
+              Spacer(), // 좌측 공간
+              ...List.generate(_bottomItems.length, (index) {
+                return IconButtonComp(
+                  label: index == 2 && context.watch<UserProvider>().isLogined
+                      ? '마이페이지'
+                      : _bottomItems[index].name,
+                  icon: _bottomItems[index].icon,
+                  iconColor: widget.selected == index
+                      ? Color(0xFFF14567)
+                      : Color(0xFF222222),
+                  onSelect: () {
+                    widget.onSelect(index);
+                  },
+                );
+              }),
+              Spacer(), // 우측 공간
+            ],
+          )),
+    );
   }
 }
