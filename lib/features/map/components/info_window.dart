@@ -4,14 +4,19 @@ import 'package:travelers_companion/features/gallery/screens/gallery_form.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
 
+import '../model/location.dart';
+
 class InfoWindowComp extends StatelessWidget {
   final CustomInfoWindowController controller;
-  const InfoWindowComp({super.key, required this.controller});
+  final Location location;
+  const InfoWindowComp(
+      {super.key, required this.controller, required this.location});
 
   // 갤러리 생성 화면으로 이동하는 함수
   void _openGalleryFormScreen(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => GalleryFormScreen()),
+      MaterialPageRoute(
+          builder: (context) => GalleryFormScreen(location: location)),
     );
   }
 
@@ -59,7 +64,8 @@ class InfoWindowComp extends StatelessWidget {
                         width: 14.0,
                       ),
                       SizedBox(width: 12.0),
-                      Text('일본', style: TextStyle(color: gray3Color)),
+                      Text(location.country, // 한글로 변환
+                          style: TextStyle(color: gray3Color)),
                     ]),
                   ),
                   Flexible(
@@ -74,7 +80,7 @@ class InfoWindowComp extends StatelessWidget {
           // body
           Center(
               child: Text(
-            '오사카',
+            location.state, // 줌 상태 체크
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
           )),

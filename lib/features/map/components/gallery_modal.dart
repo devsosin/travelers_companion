@@ -22,12 +22,15 @@ class GalleryModal extends StatefulWidget {
 
 class _ModalState extends State<GalleryModal> {
   bool _isFilter = false;
+  bool _isShow = false;
 
   @override
   void didUpdateWidget(covariant GalleryModal oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.modalWidth != widget.modalWidth) {
-      setState(() {});
+      setState(() {
+        _isShow = !_isShow;
+      });
     }
   }
 
@@ -87,7 +90,7 @@ class _ModalState extends State<GalleryModal> {
 
                           // getGalleryItems()
                         })
-                      : GalleryList()),
+                      : GalleryList(isShow: _isShow)),
             )
           ],
         ),

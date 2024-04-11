@@ -5,25 +5,32 @@ import 'dart:math';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:travelers_companion/features/gallery/model/gallery_req.dart';
+import 'package:travelers_companion/features/map/model/location.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/modal/services/open_modal.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
 
 import '../components/boarding_pass.dart';
+import '../controllers/gallery.dart';
+import '../services/gallery.dart';
 import 'gallery_base.dart';
 
 typedef OnPickImageCallback = void Function(
     double? maxWidth, double? maxHeight, int? quality);
 
 class GalleryFormScreen extends StatefulWidget {
+  Location location;
   // 지역 정보 받아오기 (도시, 국가)
-  const GalleryFormScreen({super.key});
+  GalleryFormScreen({super.key, required this.location});
 
   @override
   _GalleryState createState() => _GalleryState();
 }
 
 class _GalleryState extends State<GalleryFormScreen> {
+  final galleryController = GalleryController(GalleryService());
+
   List<XFile>? _mediaFileList;
   DateTime _date = DateTime.now();
   bool _dateIsSelected = false;
@@ -114,6 +121,18 @@ class _GalleryState extends State<GalleryFormScreen> {
                 bgColor: mainColor)
           ])),
     );
+  }
+
+  Future<void> _createGallery() async {
+    List<String> photos = ['aa', 'bb', 'cc'];
+
+    GalleryCreateReq req = GalleryCreateReq(
+        location: widget.location, photos: photos, traveledAt: _date);
+    try {
+      await galleryController.createGallery(req);
+    } catch (e) {
+      print(e);
+    }
   }
 
   @override
@@ -213,7 +232,7 @@ class _GalleryState extends State<GalleryFormScreen> {
             ),
             SizedBox(height: 12.0),
             BaseButtonComp(
-                onClicked: () {},
+                onClicked: _createGallery,
                 label: '추억 남기기',
                 iconColor: gray3Color,
                 bgColor: _dateIsSelected &&

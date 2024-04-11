@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-
-import '../global/modules/token.dart';
+import '../controllers/user.dart';
+import '../services/user.dart';
 
 class UserProvider with ChangeNotifier {
+  final UserController _userController = UserController(UserService());
   bool _isLogined = false; // 기본값을 false로 설정
 
   UserProvider() {
@@ -12,8 +13,8 @@ class UserProvider with ChangeNotifier {
   // 비동기 메서드로 로그인 상태 확인
   Future<void> _checkLoginStatus() async {
     try {
-      final token = await SecureTokenStorage().getToken();
-      _isLogined = token != null; // 토큰이 있으면 로그인 상태로 간주
+      await _userController.checkTokenValid();
+      _isLogined = true;
     } catch (e) {
       _isLogined = false; // 에러가 발생하면 로그아웃 상태로 간주
     }

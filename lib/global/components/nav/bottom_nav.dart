@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:travelers_companion/providers/user.dart';
+import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/features/auth/providers/user.dart';
 import '../buttons/icon_button.dart';
 import 'model/bottom_item.dart';
 
@@ -37,6 +38,8 @@ class _BottomNavState extends State<BottomNavComp> {
       create: (BuildContext context) => UserProvider(),
       child: BottomAppBar(
           height: 60.0,
+          color: gray3Color,
+          elevation: 0.0,
           padding: EdgeInsets.all(0.0),
           child: Row(
             children: [

@@ -9,11 +9,18 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:custom_info_window/custom_info_window.dart';
-import 'package:travelers_companion/features/map/components/gallery_modal.dart';
-import 'package:travelers_companion/features/map/components/search_bar.dart';
+
+import '../components/gallery_modal.dart';
+import '../components/search_bar.dart';
+
 import 'package:travelers_companion/global/components/buttons/badge_button.dart';
 
 import '../components/info_window.dart';
+import '../controllers/location.dart';
+import '../model/location_req.dart';
+import '../model/location_res.dart';
+import '../model/location.dart' as model;
+import '../services/location.dart';
 
 class CustomMarker {
   static Future<Marker?> buildMarkerFromUrl({
@@ -98,6 +105,8 @@ class _MapState extends State<MapScreen> {
   final CustomInfoWindowController _customInfoWindowController =
       CustomInfoWindowController();
 
+  final locationController = LocationController(LocationService());
+
   final LatLng _center = const LatLng(45.521563, -122.677433);
 
   double _zoomLevel = 11.0;
@@ -148,54 +157,101 @@ class _MapState extends State<MapScreen> {
     super.dispose();
   }
 
-  getAddressFromLatLng(context, double lat, double lng) async {
+  final Map<String, int> locationIdx = {
+    'route': 0,
+    'neighborhood': 1,
+    'locality': 2,
+    'administrative_area_level_2': 3,
+    'administrative_area_level_1': 4,
+    'country': 5,
+  };
+
+  Future<LocationResponse?> getAddressFromLatLng(
+      context, double lat, double lng) async {
     String mapApiKey = 'YOUR-GOOGLE-MAP-API-KEY-HERE';
     String _host = 'https://maps.google.com/maps/api/geocode/json';
     final url = '$_host?key=$mapApiKey&language=en&latlng=$lat,$lng';
-    if (lat != null && lng != null) {
-      var response = await http.get(Uri.parse(url));
-      if (response.statusCode == 200) {
-        // data 추출하는 클래스 생성
-        Map<String, dynamic> data = jsonDecode(response.body);
-        // 줌 단계 확인 가능한가?
-        // print('data === ${data["results"].toString()}');
+    var response = await http.get(Uri.parse(url));
 
-        dynamic _addressComponents = data["results"]![0]["address_components"];
+    if (response.statusCode == 200) {
+      // data 추출하는 클래스 생성
+      Map<String, dynamic> data = jsonDecode(response.body);
+      List _addressComponents = data["results"]![0]["address_components"];
 
-        // 1 - city, 2 - 행정동, 3 - 도시(행정구), 4 - 국가
-        // data["results"][0][0] - plus_code
-        // data["results"][0][1]["long_name"] - locality, political (Corona)
-        // data["results"][0][2]["long_name"] - 행정구역 2레벨 (Riverside Country)
-        // data["results"][0][3]["long_name"] - 행정구역 1레벨 (Califonia)
-        // data["results"][0][4]["long_name"] - 국가
-        if (_zoomLevel >= 9.0) {
-          print("data ==== ${_addressComponents[1]['long_name']}");
-        } else if (_zoomLevel >= 5.0) {
-          print("data ==== ${_addressComponents[2]['long_name']}");
-        } else if (_zoomLevel >= 3.5) {
-          print("data ==== ${_addressComponents[3]['long_name']}");
-        } else {
-          // 나라는 없을때도 있는듯?
-          try {
-            print("data ==== ${_addressComponents[4]['long_name']}");
-          } catch (e) {
-            print("data ==== ${_addressComponents[0]['long_name']}");
-          }
-        }
-        return _addressComponents;
-      } else
-        return null;
-    } else
-      return null;
+      final List<String> locationInfo = List.generate(6, (_) => '').toList();
+
+      print(_addressComponents.toString());
+      _addressComponents.forEach((item) {
+        locationIdx.containsKey(item['types'][0])
+            ? locationInfo[locationIdx[item['types'][0]]!] = item['long_name']
+            : null;
+      });
+      // this.route, this.neighborhood, this.village, this.city,
+      // this.state, this.country
+
+      // 필요한 것만 체크하여 가져오기
+      // types: list
+      // country 포함 - 국가
+      // administrative_area_level_1 포함 - Oregon 오레곤 주 (state)
+      // administrative_area_level_2 포함 - Multnomah County (County)
+      // locality 포함 - 시 (City) Portland
+      // neighborhood 포함 - Southwest Portland
+      // route 포함 - street (큰 플랜에 이거까진 좀..) - 큰 계획용, 세부 계획용
+      // 핀 등록 -> 저장, 핀 등록 안하고 체크만 -> 삭제
+      // 개인별 핀 등록
+      // political 뒤에서부터 저장? (5단계까지만 - 이름 설정 할 수 있게 하면되지 뭐)
+
+      // 1 - city, 2 - 행정동, 3 - 도시(행정구), 4 - 국가
+      // data["results"][0][0] - plus_code
+      // data["results"][0][1]["long_name"] - locality, political (Corona)
+      // data["results"][0][2]["long_name"] - 행정구역 2레벨 (Riverside Country)
+      // data["results"][0][3]["long_name"] - 행정구역 1레벨 (Califonia)
+      // data["results"][0][4]["long_name"] - 국가
+      // if (_zoomLevel >= 9.0) {
+      //   print("data ==== ${_addressComponents[1]['long_name']}");
+      // } else if (_zoomLevel >= 5.0) {
+      //   print("data ==== ${_addressComponents[2]['long_name']}");
+      // } else if (_zoomLevel >= 3.5) {
+      //   print("data ==== ${_addressComponents[3]['long_name']}");
+      // } else {
+      //   // 나라는 없을때도 있는듯?
+      //   try {
+      //     print("data ==== ${_addressComponents[4]['long_name']}");
+      //   } catch (e) {
+      //     print("data ==== ${_addressComponents[0]['long_name']}");
+      //   }
+      // }
+
+      LocationCreateReq locationReq = LocationCreateReq(
+        lat,
+        lng,
+        locationInfo[0],
+        locationInfo[1],
+        locationInfo[2],
+        locationInfo[3],
+        locationInfo[4],
+        locationInfo[5],
+      );
+
+      LocationResponse location =
+          await locationController.createLocation(locationReq);
+      return location;
+      // return location.toEntity();
+    }
   }
 
-  void _onAddMarkerButtonPressed(LatLng latlang) {
+  void _onAddMarkerButtonPressed(LatLng latlang) async {
     // 위치 정보 가져오기
-    print(getAddressFromLatLng(context, latlang.latitude, latlang.longitude)
-        .toString());
+    LocationResponse? res = await getAddressFromLatLng(
+        context, latlang.latitude, latlang.longitude);
     LatLng _latLng = latlang;
+    model.Location location = res!.toEntity();
+
     _customInfoWindowController.addInfoWindow!(
-      InfoWindowComp(controller: _customInfoWindowController),
+      InfoWindowComp(
+        controller: _customInfoWindowController,
+        location: location,
+      ),
       _latLng,
     );
     setState(() {
@@ -206,7 +262,10 @@ class _MapState extends State<MapScreen> {
           onTap: () {
             print(_latLng.toString());
             _customInfoWindowController.addInfoWindow!(
-              InfoWindowComp(controller: _customInfoWindowController),
+              InfoWindowComp(
+                controller: _customInfoWindowController,
+                location: location,
+              ),
               _latLng,
             );
           },
@@ -256,7 +315,8 @@ class _MapState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      // resizeToAvoidBottomInset: false,
+      // extendBody: true,
       floatingActionButton: Visibility(
         visible: !_showGallery,
         child: FloatingActionButton(

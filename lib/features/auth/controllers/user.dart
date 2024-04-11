@@ -20,7 +20,7 @@ class UserController {
     try {
       String token =
           (await userService.loginWithEmail(emailLoginRequest)).token;
-      await _secureTokenStorage.setToken(token);
+      _secureTokenStorage.setToken(token);
     } catch (e) {
       throw Exception('login Failed');
     }
@@ -28,15 +28,13 @@ class UserController {
 
   Future<void> checkTokenValid() async {
     String? token = await _secureTokenStorage.getToken();
-    if (token != null) {
-      await userService.checkTokenValid(token);
-    } else {
-      return Future.error('login required');
-    }
+    if (token != null) await userService.checkTokenValid(token);
   }
 
   // logout
   Future<void> resetToken() async {
-    await _secureTokenStorage.removeTokens();
+    String? token = await _secureTokenStorage.getToken();
+    if (token != null) await userService.logout(token);
+    _secureTokenStorage.removeTokens();
   }
 }

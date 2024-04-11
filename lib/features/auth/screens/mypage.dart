@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:travelers_companion/features/auth/controllers/user.dart';
-import 'package:travelers_companion/features/auth/services/user.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
-import 'package:travelers_companion/providers/user.dart';
+
+import '../controllers/user.dart';
+import '../services/user.dart';
+import '../providers/user.dart';
 
 class MyPageScreen extends StatefulWidget {
   const MyPageScreen({super.key});

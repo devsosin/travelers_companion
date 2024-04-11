@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/global/constants/styles.dart';
 
 class IconButtonComp extends StatelessWidget {
   final IconData icon;
@@ -17,6 +18,10 @@ class IconButtonComp extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: onSelect,
+      style: TextButton.styleFrom(
+          shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10.0),
+      )).copyWith(overlayColor: buttonClickTransparent),
       child: Column(
         children: <Widget>[
           Icon(

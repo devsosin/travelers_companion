@@ -3,11 +3,19 @@ import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
 import 'package:travelers_companion/global/constants/styles.dart';
 
+import '../model/gallery.dart';
+
 class BoardingPass extends StatelessWidget {
   bool isForm;
   void Function()? openModal;
   String? date;
-  BoardingPass({super.key, this.isForm = false, this.openModal, this.date});
+  Gallery? gallery;
+  BoardingPass(
+      {super.key,
+      this.isForm = false,
+      this.openModal,
+      this.date,
+      this.gallery});
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +84,21 @@ class BoardingPass extends StatelessWidget {
                                 ],
                               ),
                               Text(
-                                'JAP',
+                                // 나라
+                                gallery != null
+                                    ? gallery!.location.country
+                                    : '',
+                                // 'JAP',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 36.0),
                               ),
                               Text(
-                                'OSAKA',
+                                gallery != null
+                                    ? gallery!.location.city.toUpperCase()
+                                    : '',
+                                // 'OSAKA',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -127,7 +142,7 @@ class BoardingPass extends StatelessWidget {
                                         onClicked: () {
                                           if (openModal != null) openModal!();
                                         },
-                                        label: date!,
+                                        label: date != null ? date! : '',
                                         iconColor: gray2Color,
                                         bgColor: gray3Color,
                                         hasborder: true,
@@ -136,7 +151,13 @@ class BoardingPass extends StatelessWidget {
                                       ),
                                     ),
                                   )
-                                : Text('12:40 SEP. 10 2018',
+                                : Text(
+                                    gallery != null
+                                        ? gallery!.traveledAt != null
+                                            ? gallery!.traveledAt!
+                                                .toIso8601String()
+                                            : ''
+                                        : '', // '12:40 SEP. 10 2018',
                                     style: TextStyle(color: gray1Color))
                           ],
                         ),
@@ -156,7 +177,12 @@ class BoardingPass extends StatelessWidget {
                     Text('FLIGHT',
                         style: TextStyle(color: gray1Color, fontSize: 12.0),
                         textAlign: TextAlign.center),
-                    Text(isForm ? 'O O O O O' : 'ABC0909',
+                    Text(
+                        isForm
+                            ? 'O O O O O'
+                            : gallery != null
+                                ? gallery!.flight
+                                : '',
                         style: TextStyle(color: gray1Color),
                         textAlign: TextAlign.center)
                   ],
@@ -168,7 +194,12 @@ class BoardingPass extends StatelessWidget {
                     Text('GATE',
                         style: TextStyle(color: gray1Color, fontSize: 12.0),
                         textAlign: TextAlign.center),
-                    Text(isForm ? 'OOO' : '41A',
+                    Text(
+                        isForm
+                            ? 'OOO'
+                            : gallery != null
+                                ? gallery!.gate
+                                : '',
                         style: TextStyle(color: gray1Color),
                         textAlign: TextAlign.center)
                   ],
@@ -180,7 +211,12 @@ class BoardingPass extends StatelessWidget {
                     Text('SEAT NO.',
                         style: TextStyle(color: gray1Color, fontSize: 12.0),
                         textAlign: TextAlign.center),
-                    Text(isForm ? 'OOO' : '10C',
+                    Text(
+                        isForm
+                            ? 'OOO'
+                            : gallery != null
+                                ? gallery!.seatNo
+                                : '',
                         style: TextStyle(color: gray1Color),
                         textAlign: TextAlign.center)
                   ],

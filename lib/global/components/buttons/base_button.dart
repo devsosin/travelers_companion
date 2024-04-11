@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travelers_companion/global/constants/styles.dart';
 
 class BaseButtonComp extends StatelessWidget {
   final String label;
@@ -32,7 +33,7 @@ class BaseButtonComp extends StatelessWidget {
                 ? BorderSide(color: Color(0xFFDADADA))
                 : BorderSide(width: 0.0, color: Colors.white),
           ),
-        ),
+        ).copyWith(overlayColor: buttonClickTransparent),
         onPressed: onClicked,
         child: Row(
           children: <Widget>[

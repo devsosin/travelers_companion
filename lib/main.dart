@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:travelers_companion/providers/user.dart';
+import 'features/auth/providers/user.dart';
 import 'features/home/base.dart';
 import 'global/constants/routes.dart';
 import 'global/constants/theme.dart';

@@ -1,19 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../controllers/gallery.dart';
+import '../model/gallery.dart';
+import '../services/gallery.dart';
 
 import '../components/boarding_pass.dart';
 import 'gallery_base.dart';
 
 class GalleryDetailScreen extends StatefulWidget {
-  const GalleryDetailScreen({super.key});
+  String galleryId;
+  GalleryDetailScreen({super.key, required this.galleryId});
 
   @override
   _GalleryState createState() => _GalleryState();
 }
 
 class _GalleryState extends State<GalleryDetailScreen> {
-  final PageController _pageController = PageController();
+  final galleryController = GalleryController(GalleryService());
+  Gallery? gallery;
+  final _pageController = PageController();
   Timer? _timer;
   int _curPage = 0;
   bool _isSlide = true;
@@ -28,6 +34,13 @@ class _GalleryState extends State<GalleryDetailScreen> {
   void initState() {
     super.initState();
     startSlide();
+    getGallery();
+  }
+
+  void getGallery() async {
+    galleryController.getGallery(widget.galleryId).then((e) => setState(() {
+          gallery = e?.toEntity();
+        }));
   }
 
   void startSlide() {
@@ -90,7 +103,7 @@ class _GalleryState extends State<GalleryDetailScreen> {
               ),
             ),
             SizedBox(height: 12.0),
-            BoardingPass(),
+            BoardingPass(gallery: gallery),
           ],
         ));
   }
