@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 import 'package:travelers_companion/features/gallery/model/gallery_req.dart';
 import 'package:travelers_companion/features/gallery/model/gallery_res.dart';
+import 'package:travelers_companion/features/gallery/model/photo_res.dart';
 import 'package:travelers_companion/global/services/api.dart';
 
 class GalleryService extends ApiService {
@@ -77,6 +79,45 @@ class GalleryService extends ApiService {
     } else {
       print('response body --- ${response.statusCode}');
       throw Exception('create gallery failed');
+    }
+  }
+
+  Future<PresignedListResponse> getPresignedUrls(
+      List<String> contentTypes, String token) async {
+    final url = "$host/photos/presigned";
+
+    var response = await http
+        .post(Uri.parse(url),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token'
+            },
+            body: jsonEncode({'content_types': contentTypes}))
+        .timeout(Duration(seconds: 5));
+
+    if (response.statusCode == 200) {
+      print("get presigned url");
+      // presigned urls
+      final List<dynamic> json = jsonDecode(response.body);
+      return PresignedListResponse.fromJson(json);
+    } else {
+      print('response code --- ${response.statusCode}');
+      throw Exception('presigned failed');
+    }
+  }
+
+  Future<void> putImageToS3(
+      String presigned, String contentType, XFile file) async {
+    var response = await http.put(Uri.parse(presigned),
+        headers: {
+          'Content-Type': contentType,
+        },
+        body: await file.readAsBytes());
+
+    if (response.statusCode == 200) {
+      print("image uploaded");
+    } else {
+      throw Exception('image upload failed');
     }
   }
 }

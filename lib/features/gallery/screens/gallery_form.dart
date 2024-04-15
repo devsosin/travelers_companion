@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 import 'package:travelers_companion/features/gallery/model/gallery_req.dart';
 import 'package:travelers_companion/features/map/model/location.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
@@ -13,6 +14,7 @@ import 'package:travelers_companion/global/constants/colors.dart';
 
 import '../components/boarding_pass.dart';
 import '../controllers/gallery.dart';
+import '../model/photo_res.dart';
 import '../services/gallery.dart';
 import 'gallery_base.dart';
 
@@ -32,6 +34,7 @@ class _GalleryState extends State<GalleryFormScreen> {
   final galleryController = GalleryController(GalleryService());
 
   List<XFile>? _mediaFileList;
+  List<String> _keys = [];
   DateTime _date = DateTime.now();
   bool _dateIsSelected = false;
 
@@ -56,6 +59,27 @@ class _GalleryState extends State<GalleryFormScreen> {
     onPick(null, null, null);
   }
 
+  Future<void> _uploadimages(List<XFile> pickedFileList) async {
+    PresignedListResponse presignedUrls =
+        await galleryController.getPresignedURls(
+            pickedFileList.map((e) => e.name.split('.')[1]).toList());
+    setState(() {
+      _uploadStatus = presignedUrls.result.map((e) => false).toList();
+      _keys = presignedUrls.result.map((e) => '').toList();
+    });
+    List.generate(presignedUrls.result.length, (index) {
+      String presigned = presignedUrls.result[index].presigned;
+      String contentType = lookupMimeType(pickedFileList[index].name)!;
+      XFile file = pickedFileList[index];
+      galleryController
+          .putImageToS3(presigned, contentType, file)
+          .then((value) => setState(() {
+                _uploadStatus[index] = true;
+                _keys[index] = presignedUrls.result[index].imageKey;
+              }));
+    });
+  }
+
   Future<void> _onImageButtonPressed(
     ImageSource source, {
     required BuildContext context,
@@ -71,17 +95,12 @@ class _GalleryState extends State<GalleryFormScreen> {
             imageQuality: quality,
           );
           setState(() {
-            _mediaFileList = pickedFileList;
-            _uploadStatus = pickedFileList.map((e) => false).toList();
-            var random = Random();
-            List.generate(pickedFileList.length, (index) {
-              int randomNumber = random.nextInt(100) + 500;
-              Timer(Duration(milliseconds: randomNumber), () {
-                setState(() {
-                  _uploadStatus[index] = true;
-                });
-              });
-            });
+            // mimeType 없으면 파일에서 걸러내기
+            _mediaFileList = pickedFileList
+                .where((element) => lookupMimeType(element.name) != null)
+                .toList();
+
+            _uploadimages(pickedFileList);
 
             print('success === ${_mediaFileList.toString()}');
           });
@@ -124,10 +143,8 @@ class _GalleryState extends State<GalleryFormScreen> {
   }
 
   Future<void> _createGallery() async {
-    List<String> photos = ['aa', 'bb', 'cc'];
-
     GalleryCreateReq req = GalleryCreateReq(
-        location: widget.location, photos: photos, traveledAt: _date);
+        location: widget.location, photos: _keys, traveledAt: _date);
     try {
       await galleryController.createGallery(req);
     } catch (e) {

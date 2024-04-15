@@ -1,4 +1,4 @@
-class User {
+class EmailSignupReq {
   // String id; // backend와 연결해야함
   String? email;
   String phone;
@@ -9,7 +9,7 @@ class User {
   DateTime? updatedAt;
   bool marketing;
 
-  User({
+  EmailSignupReq({
     this.email,
     required this.phone,
     required this.password,

@@ -1,3 +1,5 @@
+import 'package:image_picker/image_picker.dart';
+import 'package:travelers_companion/features/gallery/model/photo_res.dart';
 import 'package:travelers_companion/global/modules/token.dart';
 
 import '../model/gallery_req.dart';
@@ -29,5 +31,19 @@ class GalleryController {
     if (token == null) throw Future.error('no token');
 
     return await galleryService.getGallery(token, galleryId);
+  }
+
+  Future<PresignedListResponse> getPresignedURls(
+      List<String> contentTypes) async {
+    String? token = await _secureTokenStorage.getToken();
+    if (token == null) throw Future.error('no token');
+
+    return await galleryService.getPresignedUrls(contentTypes, token);
+  }
+
+  Future<bool> putImageToS3(
+      String presigned, String contentType, XFile file) async {
+    await galleryService.putImageToS3(presigned, contentType, file);
+    return true;
   }
 }
