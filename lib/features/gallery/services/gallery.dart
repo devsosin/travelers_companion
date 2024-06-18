@@ -8,17 +8,9 @@ import 'package:travelers_companion/features/gallery/model/gallery_res.dart';
 import 'package:travelers_companion/features/gallery/model/photo_res.dart';
 import 'package:travelers_companion/global/services/api.dart';
 
-class GalleryService extends ApiService {
-  Future<GalleryListResponse?> getGalleries(String token) async {
-    final url = "$host/galleries";
-
-    var response = await http.get(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      },
-    ).timeout(Duration(seconds: 5));
+class GalleryService extends AuthService {
+  Future<GalleryListResponse?> getGalleries() async {
+    var response = await authenticatedGet("/galleries");
 
     if (response.statusCode == 200) {
       print(response.body);
@@ -33,21 +25,13 @@ class GalleryService extends ApiService {
     }
   }
 
-  Future<GalleryResponse?> getGallery(String token, String galleryId) async {
-    final url = "$host/galleries/$galleryId";
-
-    var response = await http.get(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      },
-    ).timeout(Duration(seconds: 5));
+  Future<GalleryResponse?> getGallery(String galleryId) async {
+    var response = await authenticatedGet("/galleries/$galleryId");
 
     if (response.statusCode == 200) {
-      print(response.body);
+      // print(response.body);
       final Map<String, dynamic> json = jsonDecode(response.body);
-      print(json.toString());
+      // print(json.toString());
       return GalleryResponse.fromJson(json);
     } else if (response.statusCode == 401) {
       print('user not logined');
@@ -57,19 +41,8 @@ class GalleryService extends ApiService {
     }
   }
 
-  Future<void> createGallery(GalleryCreateReq req, String token) async {
-    final url = "$host/galleries";
-
-    Map<String, dynamic> body = req.toJson();
-
-    var response = await http
-        .post(Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token'
-            },
-            body: jsonEncode(body))
-        .timeout(Duration(seconds: 5));
+  Future<void> createGallery(GalleryCreateReq req) async {
+    var response = await authenticatedPost("/galleries", body: req.toJson());
 
     if (response.statusCode == 201) {
       print("gallery created");
@@ -83,17 +56,9 @@ class GalleryService extends ApiService {
   }
 
   Future<PresignedListResponse> getPresignedUrls(
-      List<String> contentTypes, String token) async {
-    final url = "$host/photos/presigned";
-
-    var response = await http
-        .post(Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token'
-            },
-            body: jsonEncode({'content_types': contentTypes}))
-        .timeout(Duration(seconds: 5));
+      List<String> contentTypes) async {
+    var response = await authenticatedPost("/photos/presigned",
+        body: {'content_types': contentTypes});
 
     if (response.statusCode == 200) {
       print("get presigned url");

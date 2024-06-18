@@ -13,32 +13,20 @@ class GalleryController {
   GalleryController(this.galleryService);
 
   Future<void> createGallery(GalleryCreateReq req) async {
-    String? token = await _secureTokenStorage.getToken();
-    if (token == null) throw Future.error('no token');
-
-    await galleryService.createGallery(req, token);
+    await galleryService.createGallery(req);
   }
 
   Future<GalleryListResponse?> getGalleries() async {
-    String? token = await _secureTokenStorage.getToken();
-    if (token == null) throw Future.error('no token');
-
-    return await galleryService.getGalleries(token);
+    return await galleryService.getGalleries();
   }
 
   Future<GalleryResponse?> getGallery(String galleryId) async {
-    String? token = await _secureTokenStorage.getToken();
-    if (token == null) throw Future.error('no token');
-
-    return await galleryService.getGallery(token, galleryId);
+    return await galleryService.getGallery(galleryId);
   }
 
   Future<PresignedListResponse> getPresignedURls(
       List<String> contentTypes) async {
-    String? token = await _secureTokenStorage.getToken();
-    if (token == null) throw Future.error('no token');
-
-    return await galleryService.getPresignedUrls(contentTypes, token);
+    return await galleryService.getPresignedUrls(contentTypes);
   }
 
   Future<bool> putImageToS3(

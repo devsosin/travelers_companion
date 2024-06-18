@@ -7,6 +7,8 @@ import 'global/constants/theme.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
+
 void main() async {
   await dotenv.load(fileName: 'assets/.env'); // .env 파일 로드
 
@@ -26,6 +28,7 @@ class TCApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorObservers: [routeObserver],
       initialRoute: RouteName.splash,
       theme:
           userThemePreference == ThemePreference.light ? light : null, // 라이트 테마

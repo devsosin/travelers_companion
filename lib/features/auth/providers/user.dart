@@ -13,11 +13,17 @@ class UserProvider with ChangeNotifier {
   // 비동기 메서드로 로그인 상태 확인
   Future<void> _checkLoginStatus() async {
     try {
-      await _userController.checkTokenValid();
-      _isLogined = true;
+      Map<String, dynamic> userInfo = await _userController.checkTokenValid();
+      if (userInfo['name'] != null) {
+        _isLogined = true;
+        notifyListeners(); // 상태 변경 알림
+        return;
+      }
     } catch (e) {
-      _isLogined = false; // 에러가 발생하면 로그아웃 상태로 간주
+      print('>>> token failed? $e');
     }
+    _isLogined = false;
+
     notifyListeners(); // 상태 변경 알림
   }
 

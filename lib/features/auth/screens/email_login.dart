@@ -4,7 +4,6 @@ import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/inputs.dart';
 
 import '../controllers/user.dart';
-import '../model/user_req.dart';
 import '../services/user.dart';
 import '../providers/user.dart';
 
@@ -28,18 +27,13 @@ class _LoginState extends State<EmailLoginScreen> {
 
   // 로그인 체크하여 전역상태에 전달
   void _loginWithEmail() async {
-    print('로그인 실행 !!!!!$_emailId$_emailPw');
-    EmailLoginRequest loginReq =
-        EmailLoginRequest(emailId: _emailId, emailPw: _emailPw);
-
-    try {
-      userController.loginWithEmail(loginReq).then((value) {
-        context.read<UserProvider>().login();
-        Navigator.of(context).pop();
-      });
-    } catch (e) {
-      print(e);
-    }
+    userController.loginWithEmail(_emailId, _emailPw).then((value) {
+      context.read<UserProvider>().login();
+      Navigator.of(context).pop();
+    }).onError((err, stack) {
+      // 토스트 띄우기
+      print('로그인 에러 >>> $err');
+    });
   }
 
   void _setEmail(String x) {

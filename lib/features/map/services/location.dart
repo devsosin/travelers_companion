@@ -7,19 +7,11 @@ import 'package:travelers_companion/global/services/api.dart';
 
 import '../model/location_res.dart';
 
-class LocationService extends ApiService {
+class LocationService extends AuthService {
   Future<LocationResponse> createLocation(
-      LocationCreateReq req, String token) async {
-    final url = "$host/locations";
-
-    var response = await http
-        .post(Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token'
-            },
-            body: jsonEncode(req.toJson()))
-        .timeout(Duration(seconds: 5));
+    LocationCreateReq req,
+  ) async {
+    var response = await authenticatedPost("/locations", body: req.toJson());
 
     if (response.statusCode == 201) {
       print("location created");

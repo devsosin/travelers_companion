@@ -3,6 +3,7 @@ import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
 import 'package:travelers_companion/global/constants/styles.dart';
 
+import '../../map/model/location.dart';
 import '../model/gallery.dart';
 
 class BoardingPass extends StatelessWidget {
@@ -10,12 +11,50 @@ class BoardingPass extends StatelessWidget {
   void Function()? openModal;
   String? date;
   Gallery? gallery;
+  Location? location;
+  bool isSelected;
   BoardingPass(
       {super.key,
       this.isForm = false,
       this.openModal,
       this.date,
-      this.gallery});
+      this.gallery,
+      this.location,
+      this.isSelected = false});
+
+  Map<String, String> countryMap = {
+    "Afghanistan": "AFG",
+    "Australia": "AUS",
+    "Austria": "AUT",
+    "Belgium": "BEL",
+    "Brazil": "BRA",
+    "Canada": "CAN",
+    "China": "CHN",
+    "Denmark": "DNK",
+    "Egypt": "EGY",
+    "France": "FRA",
+    "Germany": "DEU",
+    "India": "IND",
+    "Indonesia": "IDN",
+    "Italy": "ITA",
+    "Japan": "JPN",
+    "Mexico": "MEX",
+    "Netherlands": "NLD",
+    "New Zealand": "NZL",
+    "Norway": "NOR",
+    "Russia": "RUS",
+    "Saudi Arabia": "SAU",
+    "South Africa": "ZAF",
+    "South Korea": "KOR",
+    "Spain": "ESP",
+    "Sweden": "SWE",
+    "Switzerland": "CHE",
+    "Thailand": "THA",
+    "Turkey": "TUR",
+    "United Arab Emirates": "ARE",
+    "United Kingdom": "GBR",
+    "United States": "USA"
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +106,7 @@ class BoardingPass extends StatelessWidget {
                       Expanded(
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 48.0, vertical: 12.0),
+                              horizontal: 24.0, vertical: 12.0),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -86,9 +125,11 @@ class BoardingPass extends StatelessWidget {
                               Text(
                                 // 나라
                                 gallery != null
-                                    ? gallery!.location.country
-                                    : '',
-                                // 'JAP',
+                                    ? countryMap[
+                                        gallery!.location.country.trim()]!
+                                    : location != null
+                                        ? countryMap[location!.country]!
+                                        : '',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -96,8 +137,10 @@ class BoardingPass extends StatelessWidget {
                               ),
                               Text(
                                 gallery != null
-                                    ? gallery!.location.city.toUpperCase()
-                                    : '',
+                                    ? gallery!.location.village.toUpperCase()
+                                    : location != null
+                                        ? location!.village.toUpperCase()
+                                        : '',
                                 // 'OSAKA',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -142,8 +185,10 @@ class BoardingPass extends StatelessWidget {
                                         onClicked: () {
                                           if (openModal != null) openModal!();
                                         },
-                                        label: date != null ? date! : '',
-                                        iconColor: gray2Color,
+                                        label: date!,
+                                        iconColor: isSelected
+                                            ? gray0Color
+                                            : gray2Color,
                                         bgColor: gray3Color,
                                         hasborder: true,
                                         imagePath:
@@ -156,6 +201,7 @@ class BoardingPass extends StatelessWidget {
                                         ? gallery!.traveledAt != null
                                             ? gallery!.traveledAt!
                                                 .toIso8601String()
+                                                .split('T')[0]
                                             : ''
                                         : '', // '12:40 SEP. 10 2018',
                                     style: TextStyle(color: gray1Color))

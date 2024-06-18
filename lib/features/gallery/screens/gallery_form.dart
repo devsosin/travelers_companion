@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
@@ -143,17 +142,25 @@ class _GalleryState extends State<GalleryFormScreen> {
   }
 
   Future<void> _createGallery() async {
-    GalleryCreateReq req = GalleryCreateReq(
-        location: widget.location, photos: _keys, traveledAt: _date);
-    try {
-      await galleryController.createGallery(req);
-    } catch (e) {
-      print(e);
+    if (_dateIsSelected &&
+        _uploadStatus.where((element) => element == true).isNotEmpty) {
+      GalleryCreateReq req = GalleryCreateReq(
+          location: widget.location, photos: _keys, traveledAt: _date);
+      try {
+        await galleryController.createGallery(req);
+        // 페이지 이동 -> 맵에서 해당 이미지 아이콘으로 불러오기
+        Navigator.of(context).pop();
+      } catch (e) {
+        print(e);
+      }
+    } else {
+      print('이미지랑 날짜 선택!');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    print(widget.location.toJson());
     return GalleryBaseScreen(
         title: '여행 기억하기',
         child: Column(
@@ -187,7 +194,7 @@ class _GalleryState extends State<GalleryFormScreen> {
                           width: MediaQuery.of(context).size.width / 2,
                           child: BaseButtonComp(
                             onClicked: () {
-                              print('image upload');
+                              // print('image upload');
                               _onImageButtonPressed(
                                 ImageSource.gallery,
                                 context: context,
@@ -245,7 +252,9 @@ class _GalleryState extends State<GalleryFormScreen> {
             BoardingPass(
               isForm: true,
               openModal: _openDatePicker,
-              date: _date.toString(),
+              date: _date.toIso8601String().split("T")[0],
+              location: widget.location,
+              isSelected: _dateIsSelected,
             ),
             SizedBox(height: 12.0),
             BaseButtonComp(

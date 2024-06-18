@@ -1,69 +1,24 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
-import 'package:http/http.dart' as http;
-
-import 'package:travelers_companion/features/auth/model/user_req.dart';
 import 'package:travelers_companion/global/services/api.dart';
 
-import '../model/token_res.dart';
-
-class UserService extends ApiService {
-  Future<TokenResponse> loginWithEmail(EmailLoginRequest req) async {
-    final url = "$host/users/login";
-
-    var response = await http
-        .post(Uri.parse(url),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode(req.toJson()))
-        .timeout(Duration(seconds: 5));
+class UserService extends AuthService {
+  Future<Map<String, dynamic>> checkTokenValid() async {
+    var response = await authenticatedGet("/users/me");
 
     if (response.statusCode == 200) {
-      print("login successfully.");
-      final Map<String, dynamic> json = jsonDecode(response.body);
-      TokenResponse tokenResponse = TokenResponse.fromJson(json);
-      return tokenResponse;
-    } else {
-      print('response body --- ${response.statusCode}');
-      throw Exception('login failed');
-    }
-  }
+      // 서버로부터 받은 데이터가 Latin-1 인코딩이라고 가정
+      List<int> bytes = response.bodyBytes;
 
-  Future<bool> checkTokenValid(String token) async {
-    final url = "$host/users/me";
+      String decoded = latin1.decode(bytes);
 
-    var response = await http.get(Uri.parse(url), headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token'
-    }).timeout(Duration(seconds: 5));
-
-    if (response.statusCode == 200) {
+      // UTF-8로 변환
+      String utf8String = utf8.decode(response.bodyBytes);
       print("user logined");
-      final Map<String, dynamic> json = jsonDecode(response.body);
-      print(json.toString());
-
-      return true;
+      return jsonDecode(utf8String);
     } else {
       print('response body --- ${response.statusCode}');
-      throw Exception('user no valid');
-    }
-
-    return false;
-  }
-
-  Future<void> logout(String token) async {
-    final url = "$host/users/logout";
-
-    var response = await http.get(Uri.parse(url), headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token'
-    }).timeout(Duration(seconds: 5));
-
-    if (response.statusCode == 200) {
-      print("user logout");
-      final Map<String, dynamic> json = jsonDecode(response.body);
-      print(json.toString());
-    } else {
-      print('response body --- ' + response.statusCode.toString());
       throw Exception('user no valid');
     }
   }

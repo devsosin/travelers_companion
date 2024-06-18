@@ -47,7 +47,6 @@ class GalleryItem extends StatelessWidget {
                       ),
                       child: Image(
                         image: CachedNetworkImageProvider(
-                          // imageUrl:
                           '$_imageHost/w140/${gallery.photos[0]}',
                           // placeholder: (context, url) =>
                           //     CircularProgressIndicator(),

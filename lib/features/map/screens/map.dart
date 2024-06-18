@@ -6,10 +6,21 @@ import 'package:flutter_cache_manager/file.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:custom_info_window/custom_info_window.dart';
+import 'package:travelers_companion/features/map/controllers/pin.dart';
+import 'package:travelers_companion/main.dart';
 
+import '../../auth/providers/user.dart';
+import '../../gallery/controllers/gallery.dart';
+import '../../gallery/model/gallery.dart';
+import '../../gallery/screens/gallery_detail.dart';
+import '../../gallery/services/gallery.dart';
 import '../components/gallery_modal.dart';
 import '../components/search_bar.dart';
 
@@ -20,7 +31,26 @@ import '../controllers/location.dart';
 import '../model/location_req.dart';
 import '../model/location_res.dart';
 import '../model/location.dart' as model;
+import '../model/pin.dart';
+import '../model/pin_res.dart';
 import '../services/location.dart';
+import '../services/pin.dart';
+
+Future<void> saveLastLocation(double latitude, double longitude) async {
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setDouble('lastLatitude', latitude);
+  await prefs.setDouble('lastLongitude', longitude);
+}
+
+Future<Map<String, double>?> getLastLocation() async {
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  double? latitude = prefs.getDouble('lastLatitude');
+  double? longitude = prefs.getDouble('lastLongitude');
+  if (latitude != null && longitude != null) {
+    return {'latitude': latitude, 'longitude': longitude};
+  }
+  return null;
+}
 
 class CustomMarker {
   static Future<Marker?> buildMarkerFromUrl({
@@ -100,30 +130,96 @@ class MapScreen extends StatefulWidget {
   _MapState createState() => _MapState();
 }
 
-class _MapState extends State<MapScreen> {
+class _MapState extends State<MapScreen> with RouteAware {
   late GoogleMapController mapController;
   final CustomInfoWindowController _customInfoWindowController =
       CustomInfoWindowController();
 
   final locationController = LocationController(LocationService());
 
-  final LatLng _center = const LatLng(45.521563, -122.677433);
-
-  double _zoomLevel = 11.0;
+  double _zoomLevel = 8.0;
 
   void _onMapCreated(GoogleMapController controller) {
     mapController = controller;
     _customInfoWindowController.googleMapController = controller;
+
+    if (lastPosition != null) {
+      mapController.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(target: lastPosition!, zoom: _zoomLevel),
+        ),
+      );
+    }
   }
 
   final Set<Marker> _markers = {};
 
   bool _showGallery = false;
 
+  final galleryController = GalleryController(GalleryService());
+  List<Gallery> galleries = [];
+
+  Future<void> getGalleries() async {
+    try {
+      final galleryList = (await galleryController.getGalleries())?.galleries;
+      if (galleryList == null) return;
+      setState(() {
+        galleries = galleryList;
+      });
+    } catch (e) {
+      print(e);
+      setState(() {
+        galleries = [];
+      });
+    }
+  }
+
+  List<Pin> pins = [];
+
+  final pinController = PinController(PinService());
+
+  Future<void> getPins() async {
+    try {
+      final pinList = (await pinController.getPins())?.pins;
+      if (pinList == null) return;
+      setState(() {
+        pins = pinList;
+      });
+    } catch (e) {
+      setState(() {
+        pins = [];
+      });
+    }
+  }
+
+  LatLng? lastPosition;
+
   @override
   void initState() {
     super.initState();
-    _loadMarkers();
+
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+
+    userProvider.addListener(() {
+      if (userProvider.isLogined) {
+        _markers.clear();
+        getGalleries().then((v) => _loadGalleryMarkers());
+        getPins().then((v) => _loadPinMarkers());
+      } else {
+        setState(() {
+          _markers.clear();
+        });
+      }
+    });
+
+    getLastLocation().then((savedLocation) {
+      if (savedLocation != null) {
+        setState(() {
+          lastPosition =
+              LatLng(savedLocation['latitude']!, savedLocation['longitude']!);
+        });
+      }
+    });
   }
 
   double _modalWidth = 0.0;
@@ -146,7 +242,25 @@ class _MapState extends State<MapScreen> {
   }
 
   void changePosition(double x, double y) {
-    mapController.animateCamera(CameraUpdate.newLatLngZoom(LatLng(x, y), 11));
+    mapController.animateCamera(CameraUpdate.newLatLngZoom(LatLng(x, y), 5));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context) as PageRoute);
+  }
+
+  // @override
+  // void didPush() {
+  //   // Called when this page has been pushed.
+  // }
+
+  @override
+  void didPopNext() {
+    _markers.clear();
+    getGalleries().then((v) => _loadGalleryMarkers());
+    getPins().then((v) => _loadPinMarkers());
   }
 
   final ScrollController _scrollController = ScrollController();
@@ -154,6 +268,7 @@ class _MapState extends State<MapScreen> {
   @override
   void dispose() {
     _customInfoWindowController.dispose();
+    routeObserver.unsubscribe(this);
     super.dispose();
   }
 
@@ -168,7 +283,7 @@ class _MapState extends State<MapScreen> {
 
   Future<LocationResponse?> getAddressFromLatLng(
       context, double lat, double lng) async {
-    String mapApiKey = 'YOUR-GOOGLE-MAP-API-KEY-HERE';
+    String mapApiKey = '';
     String _host = 'https://maps.google.com/maps/api/geocode/json';
     final url = '$_host?key=$mapApiKey&language=en&latlng=$lat,$lng';
     var response = await http.get(Uri.parse(url));
@@ -180,10 +295,13 @@ class _MapState extends State<MapScreen> {
 
       final List<String> locationInfo = List.generate(6, (_) => '').toList();
 
+      // country / village -> city -> state
+
       print(_addressComponents.toString());
       _addressComponents.forEach((item) {
         locationIdx.containsKey(item['types'][0])
-            ? locationInfo[locationIdx[item['types'][0]]!] = item['long_name']
+            ? locationInfo[locationIdx[item['types'][0]]!] =
+                item['long_name'].trim()
             : null;
       });
       // this.route, this.neighborhood, this.village, this.city,
@@ -241,16 +359,51 @@ class _MapState extends State<MapScreen> {
   }
 
   void _onAddMarkerButtonPressed(LatLng latlang) async {
-    // 위치 정보 가져오기
+    // 뭔가 정리해야될듯?
+
     LocationResponse? res = await getAddressFromLatLng(
         context, latlang.latitude, latlang.longitude);
     LatLng _latLng = latlang;
     model.Location location = res!.toEntity();
 
+    Future<void> _createPin() async {
+      try {
+        PinResponse pin = await pinController.createPin(location, "");
+        setState(() {
+          _markers.removeWhere(
+              (e) => !e.markerId.value.contains(RegExp("(pin|trip)")));
+        });
+        _customInfoWindowController.hideInfoWindow!();
+
+        Future<void> _removePin() async {
+          await pinController.removePin(pin.id);
+          setState(() {
+            _markers.removeWhere(
+                (e) => e.markerId.value.contains('pin-${pin.id.toString()}'));
+          });
+          _customInfoWindowController.hideInfoWindow!();
+        }
+
+        _customInfoWindowController.addInfoWindow!(
+          InfoWindowComp(
+            controller: _customInfoWindowController,
+            location: location,
+            removePin: _removePin,
+          ),
+          _latLng,
+        );
+        _markers
+            .add(await getPinMarker(pin.toEntity()).then((value) => value!));
+      } catch (e) {
+        print(e);
+      }
+    }
+
     _customInfoWindowController.addInfoWindow!(
       InfoWindowComp(
         controller: _customInfoWindowController,
         location: location,
+        createPin: _createPin,
       ),
       _latLng,
     );
@@ -260,11 +413,11 @@ class _MapState extends State<MapScreen> {
           markerId: MarkerId(_latLng.toString()),
           position: _latLng,
           onTap: () {
-            print(_latLng.toString());
             _customInfoWindowController.addInfoWindow!(
               InfoWindowComp(
                 controller: _customInfoWindowController,
                 location: location,
+                createPin: _createPin,
               ),
               _latLng,
             );
@@ -275,42 +428,98 @@ class _MapState extends State<MapScreen> {
     });
   }
 
-  Future<void> _loadMarkers() async {
-    // Replace 'locations' with your list of locations containing image URLs
-    List<Location> locations = [
-      Location(
-          id: '1',
-          name: 'Location 1',
-          imageUrl: 'https://picsum.photos/480',
-          latitude: 37.7749,
-          longitude: -122.4194),
-      Location(
-          id: '2',
-          name: 'Location 2',
-          imageUrl: 'https://picsum.photos/481',
-          latitude: 37.6841,
-          longitude: -122.4109),
-      // Add more locations as needed
-    ];
+  // 갤러리 상세 화면으로 이동하는 함수
+  void _openGalleryDetailScreen(BuildContext context, String galleryId) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+          builder: (context) => GalleryDetailScreen(galleryId: galleryId)),
+    );
+  }
+
+  final String _imageHost = dotenv.env['IMAGE_HOST']!;
+  Future<void> _loadGalleryMarkers() async {
+    List<Location> locations = galleries
+        .map((gallery) => Location(
+            id: gallery.id,
+            name: 'trip-${gallery.id}',
+            imageUrl: '$_imageHost/w140/${gallery.photos[0]}',
+            latitude: gallery.location.lat,
+            longitude: gallery.location.lng))
+        .toList();
 
     List<Marker> customMarkers = await Future.wait(
-      locations.map(
-        (location) async => await CustomMarker.buildMarkerFromUrl(
-          id: location.id,
-          url: location.imageUrl,
-          position: LatLng(location.latitude, location.longitude),
-          width: 100,
-          onTap: () {
-            // Handle marker tap event here
-          },
-        ).then((value) => value!),
-      ),
+      locations.map((location) async {
+        try {
+          return await CustomMarker.buildMarkerFromUrl(
+            id: location.name,
+            // 생성후에 바로 호출하면 에러
+            url: location.imageUrl,
+            position: LatLng(location.latitude, location.longitude),
+            width: 100,
+            onTap: () {
+              _openGalleryDetailScreen(context, location.id);
+            },
+          ).then((value) => value!);
+        } catch (e) {
+          print('이미지 아직 업로드되지 않음');
+          return await CustomMarker.buildMarkerFromUrl(
+            id: location.name,
+            // 기본 이미지 보여주기
+            url: '$_imageHost/w140/00edcd2d-0724-4171-bbdd-7eae5139a8c5.jpg',
+            position: LatLng(location.latitude, location.longitude),
+            width: 100,
+            onTap: () {
+              _openGalleryDetailScreen(context, location.id);
+            },
+          ).then((value) => value!);
+        }
+      }),
     );
 
     setState(() {
-      _markers.addAll(customMarkers.where((marker) => marker != null));
+      _markers.addAll(customMarkers);
     });
   }
+
+  Future<Marker?> getPinMarker(Pin pin) async {
+    LatLng _latLng = LatLng(pin.location.lat, pin.location.lng);
+    Future<void> _removePin() async {
+      await pinController.removePin(pin.id);
+      setState(() {
+        _markers.removeWhere(
+            (e) => (e.markerId.value == 'pin-${pin.id.toString()}'));
+      });
+
+      _customInfoWindowController.hideInfoWindow!();
+    }
+
+    return Marker(
+      markerId: MarkerId("pin-${pin.id.toString()}"),
+      position: _latLng,
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+      onTap: () {
+        _customInfoWindowController.addInfoWindow!(
+          InfoWindowComp(
+            controller: _customInfoWindowController,
+            location: pin.location,
+            removePin: _removePin,
+          ),
+          _latLng,
+        );
+      },
+      consumeTapEvents: true,
+    );
+  }
+
+  Future<void> _loadPinMarkers() async {
+    List<Marker> customMarkers = await Future.wait(
+        pins.map((pin) => getPinMarker(pin).then((value) => value!)));
+
+    setState(() {
+      _markers.addAll(customMarkers);
+    });
+  }
+  // _loadPins()
 
   @override
   Widget build(BuildContext context) {
@@ -334,20 +543,24 @@ class _MapState extends State<MapScreen> {
           GoogleMap(
             onMapCreated: _onMapCreated,
             initialCameraPosition: CameraPosition(
-              target: _center,
+              target: lastPosition ??
+                  LatLng(37.77483, -122.41942), // 기본 위치는 San Francisco
               zoom: _zoomLevel,
             ),
             onTap: (latlang) {
               _customInfoWindowController.hideInfoWindow!();
-              if (_markers.isNotEmpty) {
-                _markers.clear();
-              }
+              _markers.removeWhere((marker) =>
+                  !marker.markerId.value.contains(RegExp("(trip|pin)")));
+              // user login check
               _onAddMarkerButtonPressed(latlang);
             },
             onCameraMove: (position) {
               setState(() {
                 _zoomLevel = position.zoom;
               });
+
+              saveLastLocation(
+                  position.target.latitude, position.target.longitude);
               _customInfoWindowController.onCameraMove!();
             },
             markers: _markers, // 사진첩에 올라온 것 포함 -> 갤러리 상세로 이동
@@ -423,9 +636,6 @@ class _MapState extends State<MapScreen> {
           Positioned(
               bottom: 5.0,
               right: 0.0,
-
-              // 커지는 애니메이션
-              // 갤러리모달 따로 관리 - component
               child: GalleryModal(
                   modalWidth: _modalWidth,
                   modalHeight: _modalHeight,

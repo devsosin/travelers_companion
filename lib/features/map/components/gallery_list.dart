@@ -22,11 +22,17 @@ class _GalleryState extends State<GalleryList> {
   }
 
   void getGalleries() async {
-    final galleryList = (await galleryController.getGalleries())?.galleries;
-    if (galleryList == null) return;
-    setState(() {
-      galleries = galleryList;
-    });
+    try {
+      final galleryList = (await galleryController.getGalleries())?.galleries;
+      if (galleryList == null) return;
+      setState(() {
+        galleries = galleryList;
+      });
+    } catch (e) {
+      setState(() {
+        galleries = [];
+      });
+    }
   }
 
   @override

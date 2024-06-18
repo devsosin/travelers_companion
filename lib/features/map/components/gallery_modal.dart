@@ -39,7 +39,7 @@ class _ModalState extends State<GalleryModal> {
     return AnimatedContainer(
       width: widget.modalWidth,
       height: widget.modalHeight,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 300),
       curve: Curves.fastOutSlowIn,
       padding: EdgeInsets.all(5.0),
       child: Container(
