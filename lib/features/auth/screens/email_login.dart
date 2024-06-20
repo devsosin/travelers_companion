@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../constants/login_platform.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/inputs.dart';
 
@@ -28,7 +29,9 @@ class _LoginState extends State<EmailLoginScreen> {
   // 로그인 체크하여 전역상태에 전달
   void _loginWithEmail() async {
     userController.loginWithEmail(_emailId, _emailPw).then((value) {
-      context.read<UserProvider>().login();
+      context
+          .read<UserProvider>()
+          .login(_emailId, _emailPw, LoginPlatform.email);
       Navigator.of(context).pop();
     }).onError((err, stack) {
       // 토스트 띄우기

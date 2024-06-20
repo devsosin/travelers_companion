@@ -12,8 +12,8 @@ class PinService extends AuthService {
     if (response.statusCode == 201) {
       print("pin created");
       // pin res
-      final Map<String, dynamic> json = jsonDecode(response.body);
-      print(json.toString());
+      String utf8String = utf8.decode(response.bodyBytes);
+      final Map<String, dynamic> json = jsonDecode(utf8String);
       return PinResponse.fromJson(json);
     } else {
       print('response body --- ${response.statusCode}');
@@ -26,8 +26,9 @@ class PinService extends AuthService {
     var response = await authenticatedGet("/pins");
 
     if (response.statusCode == 200) {
-      print("get pins");
-      final List<dynamic> json = jsonDecode(response.body);
+      String utf8String = utf8.decode(response.bodyBytes);
+      final List<dynamic> json = jsonDecode(utf8String);
+      print('>>> get pins $json');
       return PinListResponse.fromJson(json);
     } else {
       print('response body --- ${response.statusCode}');

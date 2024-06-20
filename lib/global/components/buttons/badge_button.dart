@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class BadgeButtonComp extends StatelessWidget {
-  final IconData icon;
+  final dynamic icon;
   final String label;
   final void Function() onPressed;
   final Color iconColor;
@@ -17,15 +17,26 @@ class BadgeButtonComp extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
         onPressed: onPressed,
+        style: TextButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: 4.0),
+            minimumSize: Size(0.0, 0.0)),
         child: Badge(
           backgroundColor: Color(0XFFFEFEFE),
           textColor: iconColor,
           label: Row(
             children: [
-              Icon(
-                icon,
-                color: iconColor,
-              ),
+              icon == null
+                  ? SizedBox()
+                  : icon.runtimeType == IconData
+                      ? Icon(
+                          icon,
+                          color: iconColor,
+                        )
+                      : Image.network(
+                          icon,
+                          width: 16.0,
+                        ),
+              SizedBox(width: 2.0),
               Text(label)
             ],
           ),

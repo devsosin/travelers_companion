@@ -1,46 +1,49 @@
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_naver_login/flutter_naver_login.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../constants/login_platform.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
-import 'package:travelers_companion/global/constants/styles.dart';
 
 import '../controllers/user.dart';
 import '../services/user.dart';
 import '../providers/user.dart';
 
-class MyPageScreen extends StatefulWidget {
-  const MyPageScreen({super.key});
-
-  @override
-  _MyPageState createState() => _MyPageState();
-}
-
-class _MyPageState extends State<MyPageScreen> {
-  final userController = UserController(UserService());
-  String? _username;
-  String? _email;
-
-  @override
-  void initState() {
-    super.initState();
-    userController.checkTokenValid().then((userInfo) {
-      setState(() {
-        _username = userInfo['name'];
-        // 이메일 정보, sns 계정 연동정보
-        _email = userInfo['email'];
-      });
-    });
-  }
+class MyPageScreen extends StatelessWidget {
+  UserController userController;
+  MyPageScreen({super.key}) : userController = UserController(UserService());
 
   @override
   Widget build(BuildContext context) {
+    String nickname = context.watch<UserProvider>().nickname;
+    String username = context.watch<UserProvider>().username;
+    LoginPlatform loginPlatform = context.watch<UserProvider>().loginPlatform;
+
+    Future<void> logout() async {
+      switch (loginPlatform) {
+        case LoginPlatform.email:
+          break;
+        case LoginPlatform.naver:
+          FlutterNaverLogin.logOut();
+        case LoginPlatform.google:
+          GoogleSignIn().signOut();
+        default:
+          return;
+      }
+
+      userController
+          .resetToken()
+          .then((value) => context.read<UserProvider>().logout());
+    }
+
     return Padding(
       padding: EdgeInsets.all(24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '안녕하세요, $_username님',
+            '안녕하세요, $nickname님',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           SizedBox(
@@ -61,10 +64,11 @@ class _MyPageState extends State<MyPageScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '로그인 정보',
+                  '로그인 정보 ${fromLoginPlatform(loginPlatform)}',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
                 ),
-                Text('$_email')
+                // icon -> context.watch<UserProvider>().loginPlatform
+                Text(username)
               ],
             ),
           ),
@@ -72,11 +76,7 @@ class _MyPageState extends State<MyPageScreen> {
             height: 18.0,
           ),
           BaseButtonComp(
-              onClicked: () {
-                userController
-                    .resetToken()
-                    .then((value) => context.read<UserProvider>().logout());
-              },
+              onClicked: () => logout(),
               label: '로그아웃',
               iconColor: mainColor,
               bgColor: subColor),

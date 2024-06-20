@@ -15,8 +15,9 @@ class LocationService extends AuthService {
 
     if (response.statusCode == 201) {
       print("location created");
-      // gallery res
-      final Map<String, dynamic> json = jsonDecode(response.body);
+
+      String utf8String = utf8.decode(response.bodyBytes);
+      final Map<String, dynamic> json = jsonDecode(utf8String);
       print(json.toString());
       return LocationResponse.fromJson(json);
     } else {

@@ -1,13 +1,14 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:travelers_companion/global/services/api.dart';
 
-import '../model/email_signup_req.dart';
+import '../model/user_req.dart';
 import '../model/user_res.dart';
 
+import 'package:travelers_companion/global/services/api.dart';
+
 class EmailSignupService extends ApiService {
-  Future<UserResponse> saveUser(EmailSignupReq user) async {
+  Future<UserResponse> saveUser(UserSignupReq user) async {
     // 여기에 데이터베이스에 저장하는 로직을 구현합니다.
     final url = "$host/users/register";
 

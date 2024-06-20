@@ -33,6 +33,7 @@ class _BaseAppState extends State<BaseApp> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
+            extendBody: true,
             body: GestureDetector(
               onTap: () => FocusScope.of(context).unfocus(),
               child: IndexedStack(

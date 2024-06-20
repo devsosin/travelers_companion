@@ -142,8 +142,7 @@ class _GalleryState extends State<GalleryFormScreen> {
   }
 
   Future<void> _createGallery() async {
-    if (_dateIsSelected &&
-        _uploadStatus.where((element) => element == true).isNotEmpty) {
+    if (_dateIsSelected && _uploadStatus.where((element) => !element).isEmpty) {
       GalleryCreateReq req = GalleryCreateReq(
           location: widget.location, photos: _keys, traveledAt: _date);
       try {
@@ -262,9 +261,7 @@ class _GalleryState extends State<GalleryFormScreen> {
                 label: '추억 남기기',
                 iconColor: gray3Color,
                 bgColor: _dateIsSelected &&
-                        _uploadStatus
-                            .where((element) => element == true)
-                            .isNotEmpty
+                        _uploadStatus.where((element) => !element).isEmpty
                     ? mainColor
                     : gray2Color)
           ],

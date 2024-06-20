@@ -1,20 +1,25 @@
+import '../constants/login_platform.dart';
+
 class UserResponse {
   String _id;
-  String email;
-  String name;
+  String username;
+  String nickname;
+  LoginPlatform platform;
 
-  UserResponse({
-    required String id,
-    required this.email,
-    required this.name,
-  }) : _id = id;
+  UserResponse(
+      {required String id,
+      required this.username,
+      required this.nickname,
+      required this.platform})
+      : _id = id;
 
   // JSON 데이터를 받아 UserResponse 객체를 생성하는 팩토리 생성자
   factory UserResponse.fromJson(Map<String, dynamic> json) {
     return UserResponse(
       id: json['_id'] as String,
-      email: json['email'] as String,
-      name: json['name'] as String,
+      username: json['username'] as String,
+      nickname: json['nickname'] as String,
+      platform: toLoginPlatform(json['platform']),
     );
   }
 

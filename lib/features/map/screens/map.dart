@@ -13,9 +13,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:custom_info_window/custom_info_window.dart';
-import 'package:travelers_companion/features/map/controllers/pin.dart';
-import 'package:travelers_companion/main.dart';
 
+import 'package:travelers_companion/main.dart';
+import 'package:travelers_companion/global/components/buttons/badge_button.dart';
+import 'package:travelers_companion/global/constants/countries.dart';
+
+import '../controllers/pin.dart';
 import '../../auth/providers/user.dart';
 import '../../gallery/controllers/gallery.dart';
 import '../../gallery/model/gallery.dart';
@@ -23,9 +26,6 @@ import '../../gallery/screens/gallery_detail.dart';
 import '../../gallery/services/gallery.dart';
 import '../components/gallery_modal.dart';
 import '../components/search_bar.dart';
-
-import 'package:travelers_companion/global/components/buttons/badge_button.dart';
-
 import '../components/info_window.dart';
 import '../controllers/location.dart';
 import '../model/location_req.dart';
@@ -161,13 +161,11 @@ class _MapState extends State<MapScreen> with RouteAware {
 
   Future<void> getGalleries() async {
     try {
-      final galleryList = (await galleryController.getGalleries())?.galleries;
-      if (galleryList == null) return;
+      final galleryList = (await galleryController.getGalleries()).galleries;
       setState(() {
         galleries = galleryList;
       });
     } catch (e) {
-      print(e);
       setState(() {
         galleries = [];
       });
@@ -180,8 +178,7 @@ class _MapState extends State<MapScreen> with RouteAware {
 
   Future<void> getPins() async {
     try {
-      final pinList = (await pinController.getPins())?.pins;
-      if (pinList == null) return;
+      final pinList = (await pinController.getPins()).pins;
       setState(() {
         pins = pinList;
       });
@@ -200,18 +197,24 @@ class _MapState extends State<MapScreen> with RouteAware {
 
     final userProvider = Provider.of<UserProvider>(context, listen: false);
 
-    userProvider.addListener(() {
-      if (userProvider.isLogined) {
-        _markers.clear();
-        getGalleries().then((v) => _loadGalleryMarkers());
-        getPins().then((v) => _loadPinMarkers());
-      } else {
-        setState(() {
-          _markers.clear();
-        });
-      }
+    // userProvider.addListener(() {
+    //   setState(() {
+    //     _markers.clear();
+    //   });
+    //   if (userProvider.isLogined) {
+    //     print('>>> userProvider isLogined 호출');
+    //     getGalleries().then((v) => _loadGalleryMarkers());
+    //     getPins().then((v) => _loadPinMarkers());
+    //   }
+    // });
+    setState(() {
+      _markers.clear();
     });
-
+    // 두번 호출됨
+    if (userProvider.isLogined) {
+      getGalleries().then((v) => _loadGalleryMarkers());
+      getPins().then((v) => _loadPinMarkers());
+    }
     getLastLocation().then((savedLocation) {
       if (savedLocation != null) {
         setState(() {
@@ -258,7 +261,10 @@ class _MapState extends State<MapScreen> with RouteAware {
 
   @override
   void didPopNext() {
-    _markers.clear();
+    print('>>> pop next 호출');
+    setState(() {
+      _markers.clear();
+    });
     getGalleries().then((v) => _loadGalleryMarkers());
     getPins().then((v) => _loadPinMarkers());
   }
@@ -285,11 +291,10 @@ class _MapState extends State<MapScreen> with RouteAware {
       context, double lat, double lng) async {
     String mapApiKey = '';
     String _host = 'https://maps.google.com/maps/api/geocode/json';
-    final url = '$_host?key=$mapApiKey&language=en&latlng=$lat,$lng';
+    final url = '$_host?key=$mapApiKey&language=ko&latlng=$lat,$lng'; // ko
     var response = await http.get(Uri.parse(url));
 
     if (response.statusCode == 200) {
-      // data 추출하는 클래스 생성
       Map<String, dynamic> data = jsonDecode(response.body);
       List _addressComponents = data["results"]![0]["address_components"];
 
@@ -370,6 +375,7 @@ class _MapState extends State<MapScreen> with RouteAware {
       try {
         PinResponse pin = await pinController.createPin(location, "");
         setState(() {
+          pins.add(pin.toEntity());
           _markers.removeWhere(
               (e) => !e.markerId.value.contains(RegExp("(pin|trip)")));
         });
@@ -378,6 +384,7 @@ class _MapState extends State<MapScreen> with RouteAware {
         Future<void> _removePin() async {
           await pinController.removePin(pin.id);
           setState(() {
+            pins.removeWhere((e) => e.id == pin.id);
             _markers.removeWhere(
                 (e) => e.markerId.value.contains('pin-${pin.id.toString()}'));
           });
@@ -486,6 +493,7 @@ class _MapState extends State<MapScreen> with RouteAware {
     Future<void> _removePin() async {
       await pinController.removePin(pin.id);
       setState(() {
+        pins.removeWhere((e) => e.id == pin.id);
         _markers.removeWhere(
             (e) => (e.markerId.value == 'pin-${pin.id.toString()}'));
       });
@@ -524,20 +532,7 @@ class _MapState extends State<MapScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // resizeToAvoidBottomInset: false,
-      // extendBody: true,
-      floatingActionButton: Visibility(
-        visible: !_showGallery,
-        child: FloatingActionButton(
-          onPressed: showModal,
-          backgroundColor: Color(0xFFFEFEFE),
-          foregroundColor: Color(0xFFF14567),
-          child: Icon(
-            Icons.photo_camera_back_rounded,
-            size: 36.0,
-          ),
-        ),
-      ),
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           GoogleMap(
@@ -577,64 +572,89 @@ class _MapState extends State<MapScreen> with RouteAware {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SearchComp(changeLocation: changePosition),
+                SearchComp(changeLocation: (x, y) {
+                  _onAddMarkerButtonPressed(LatLng(x, y));
+
+                  changePosition(x, y);
+                }),
                 Row(
                   children: [
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.all(5.0),
-                      controller: _scrollController,
-                      child: Row(children: [
-                        BadgeButtonComp(
-                          icon: Icons.holiday_village,
-                          label: '서울',
-                          iconColor: Color(0xFF222222),
-                          onPressed: () {
-                            changePosition(37.715133, 126.734086);
-                          },
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.all(1.0),
+                        controller: _scrollController,
+                        child: Row(
+                          children: pins.reversed
+                              .map(
+                                // 간격이 너무 넓은디?
+                                // 아이콘 이미지 -> 국가 아이콘으로 변경
+                                (pin) => BadgeButtonComp(
+                                  icon: countryIcons[pin.location
+                                      .country], // Icons.holiday_village,
+                                  label: pin.location.village != ''
+                                      ? pin.location.village
+                                      : pin.location.state != ''
+                                          ? pin.location.state
+                                          : '나의 핀',
+                                  iconColor: Color(0xFF222222),
+                                  onPressed: () {
+                                    changePosition(
+                                        pin.location.lat, pin.location.lng);
+                                  },
+                                ),
+                              )
+                              .toList(),
                         ),
-                        SizedBox(width: 5.0),
-                        Badge(
-                          backgroundColor: Color(0XFFFEFEFE),
-                          textColor: Color(0XFF222222),
-                          label: Row(
-                            children: const [
-                              Icon(Icons.holiday_village),
-                              Text('아시아나')
-                            ],
-                          ),
-                          largeSize: 28.0,
-                        ),
-                      ]),
+                      ),
                     ),
 
                     SizedBox(width: 10.0),
                     // 길이가 짧으면 사라지게? 굳이..?
-                    TextButton(
-                      onPressed: () {
-                        _scrollController.animateTo(
-                            _scrollController.offset + 400.0,
-                            duration: Duration(seconds: 1),
-                            curve: Curves.easeOut);
-                      },
-                      child: Badge(
-                        backgroundColor: Color(0XFFFEFEFE),
-                        textColor: Color(0XFF222222),
-                        label: Row(
-                          children: const [
-                            Icon(Icons.chevron_right_sharp),
-                          ],
-                        ),
-                        largeSize: 28.0,
-                      ),
-                    )
+                    pins.isEmpty
+                        ? SizedBox(
+                            width: 0.0,
+                          )
+                        : TextButton(
+                            onPressed: () {
+                              _scrollController.animateTo(
+                                  _scrollController.offset + 400.0,
+                                  duration: Duration(seconds: 1),
+                                  curve: Curves.easeOut);
+                            },
+                            child: Badge(
+                              backgroundColor: Color(0XFFFEFEFE),
+                              textColor: Color(0XFF222222),
+                              label: Row(
+                                children: const [
+                                  Icon(Icons.chevron_right_sharp),
+                                ],
+                              ),
+                              largeSize: 28.0,
+                            ),
+                          )
                   ],
                 ),
               ],
             ),
           ),
+          Visibility(
+              visible: !_showGallery,
+              child: Positioned(
+                right: 16,
+                bottom: 72,
+                child: FloatingActionButton(
+                  onPressed: showModal,
+                  backgroundColor: Color(0xFFFEFEFE),
+                  foregroundColor: Color(0xFFF14567),
+                  child: Icon(
+                    Icons.photo_camera_back_rounded,
+                    size: 36.0,
+                  ),
+                ),
+              )),
           Positioned(
-              bottom: 5.0,
+              bottom: 66.0,
               right: 0.0,
               child: GalleryModal(
                   modalWidth: _modalWidth,

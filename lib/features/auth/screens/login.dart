@@ -1,12 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_naver_login/flutter_naver_login.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:provider/provider.dart';
+import '../constants/login_platform.dart';
+import '../controllers/google_login.dart';
+import '../controllers/naver_login.dart';
+import '../model/user_req.dart';
+import '../services/oauth.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 
+import '../providers/user.dart';
 import 'email_login.dart';
 import 'email_signup.dart';
 import 'phone_login.dart';
 
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key});
+class LoginScreen extends StatefulWidget {
+  LoginScreen({super.key});
+
+  @override
+  _LoginState createState() => _LoginState();
+}
+
+class _LoginState extends State<LoginScreen> {
+  final naverLoginController = NaverLoginController(OauthLoginService());
+  final googleLoginController = GoogleLoginController(OauthLoginService());
 
   // 이메일 로그인 화면으로 이동하는 함수
   void _openEmailLoginScreen(BuildContext context) {
@@ -67,7 +84,31 @@ class LoginScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             BaseButtonComp(
-              onClicked: () {},
+              onClicked: () {
+                FlutterNaverLogin.logIn().then((result) {
+                  if (result.status == NaverLoginStatus.loggedIn) {
+                    final req = OauthLoginReq(
+                      username: result.account.id,
+                      password: '${result.account.id}naver',
+                      nickname: result.account.nickname,
+                      platform: LoginPlatform.naver,
+                      email: result.account.email,
+                      phone: result.account.mobile,
+                    );
+                    naverLoginController.naverLogin(req).then((_) => context
+                        .read<UserProvider>()
+                        .login(result.account.id, result.account.nickname,
+                            LoginPlatform.naver));
+
+                    // print('accessToken = ${result.accessToken}');
+                    // print('name = ${result.account.name}');
+                    // print('nickname = ${result.account.nickname}');
+                    // print('gender = ${result.account.gender}');
+                    // print(
+                    //     'birthDay = ${result.account.birthday} ${result.account.birthyear}');
+                  }
+                });
+              },
               label: '네이버로 로그인하기',
               iconColor: Colors.white,
               bgColor: Color(0xFF03C75A),
@@ -77,7 +118,24 @@ class LoginScreen extends StatelessWidget {
               height: 12,
             ),
             BaseButtonComp(
-              onClicked: () {},
+              onClicked: () {
+                GoogleSignIn().signIn().then((googleUser) {
+                  if (googleUser != null) {
+                    final req = OauthLoginReq(
+                      username: googleUser.id,
+                      password: '${googleUser.id}google',
+                      nickname: googleUser.displayName!,
+                      platform: LoginPlatform.google,
+                      email: googleUser.email,
+                    );
+
+                    googleLoginController.googleLogin(req).then((_) => context
+                        .read<UserProvider>()
+                        .login(googleUser.id, googleUser.displayName!,
+                            LoginPlatform.google));
+                  }
+                });
+              },
               label: '구글로 로그인하기',
               iconColor: Colors.black,
               bgColor: Colors.white,

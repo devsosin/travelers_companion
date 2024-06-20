@@ -32,6 +32,11 @@ class AuthService extends ApiService {
     return response;
   }
 
+  Future<void> storeTokens(String accessToken, String refreshToken) async {
+    await _secureTokenStorage.setToken(accessToken);
+    await _secureTokenStorage.setRefreshToken(refreshToken);
+  }
+
   Future<void> loginWithEmail(String username, String password) async {
     final url = "$host/users/login";
 
@@ -49,8 +54,7 @@ class AuthService extends ApiService {
       final data = jsonDecode(response.body);
       String? _accessToken = data['access_token'];
       String? _refreshToken = data['refresh_token'];
-      await _secureTokenStorage.setToken(_accessToken!);
-      await _secureTokenStorage.setRefreshToken(_refreshToken!);
+      await storeTokens(_accessToken!, _refreshToken!);
     } else {
       print('response --- ${response.statusCode}');
       throw Exception('login failed');
@@ -71,7 +75,6 @@ class AuthService extends ApiService {
 
   Future<http.Response> _refreshAccessToken() async {
     String? refreshToken = await _secureTokenStorage.getRefreshToken();
-    print('>>> 토큰 재발급받음 ~');
     // 주기적 재발급 (refresh도 같이)
     final refreshRequest =
         http.Request('POST', Uri.parse('$host/users/refresh'))
@@ -99,6 +102,12 @@ class AuthService extends ApiService {
 
   Future<http.Response> authenticatedPost(String path, {Object? body}) async {
     final request = http.Request('POST', Uri.parse('$host$path'))
+      ..body = jsonEncode(body);
+    return await _sendRequestWithRetry(request);
+  }
+
+  Future<http.Response> authenticatedPut(String path, {Object? body}) async {
+    final request = http.Request('PUT', Uri.parse('$host$path'))
       ..body = jsonEncode(body);
     return await _sendRequestWithRetry(request);
   }

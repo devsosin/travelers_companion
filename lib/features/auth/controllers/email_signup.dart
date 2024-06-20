@@ -1,6 +1,6 @@
-import 'package:travelers_companion/features/auth/services/email_signup.dart';
-
-import '../model/email_signup_req.dart';
+import '../constants/login_platform.dart';
+import '../model/user_req.dart';
+import '../services/email_signup.dart';
 
 bool isEmailValid(String email) {
   final regex = RegExp(r'^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$');
@@ -43,12 +43,14 @@ class EmailSignupController {
     }
 
     // 모델 생성
-    final user = EmailSignupReq(
-        email: email,
-        phone: phoneNumber,
-        password: password,
-        name: name,
-        marketing: marketing);
+    final user = UserSignupReq(
+      username: email,
+      password: password,
+      nickname: name,
+      email: email,
+      phone: phoneNumber,
+      platform: LoginPlatform.email,
+    );
 
     // 서비스를 사용하여 저장
     print((await emailSignupService.saveUser(user)).toString());

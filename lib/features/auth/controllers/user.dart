@@ -19,12 +19,10 @@ class UserController {
     }
   }
 
-  // refreshToken 있는지, 있다면 login 상태 처리
   Future<Map<String, dynamic>> checkTokenValid() async {
     return await userService.checkTokenValid();
   }
 
-  // logout
   Future<void> resetToken() async {
     await userService.logout();
   }

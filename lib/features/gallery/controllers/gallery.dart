@@ -16,7 +16,7 @@ class GalleryController {
     await galleryService.createGallery(req);
   }
 
-  Future<GalleryListResponse?> getGalleries() async {
+  Future<GalleryListResponse> getGalleries() async {
     return await galleryService.getGalleries();
   }
 

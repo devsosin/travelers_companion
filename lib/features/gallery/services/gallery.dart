@@ -9,16 +9,15 @@ import 'package:travelers_companion/features/gallery/model/photo_res.dart';
 import 'package:travelers_companion/global/services/api.dart';
 
 class GalleryService extends AuthService {
-  Future<GalleryListResponse?> getGalleries() async {
+  Future<GalleryListResponse> getGalleries() async {
     var response = await authenticatedGet("/galleries");
 
     if (response.statusCode == 200) {
-      print(response.body);
       final List<dynamic> json = jsonDecode(response.body);
-      print(json.toString());
+      print('>>> get gallery $json');
       return GalleryListResponse.fromJson(json);
     } else if (response.statusCode == 401) {
-      print('user not logined');
+      throw Exception('user not logined failed');
     } else {
       print('response body --- ${response.statusCode}');
       throw Exception('get gallery list failed');
