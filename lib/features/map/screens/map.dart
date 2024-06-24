@@ -323,15 +323,6 @@ class _MapState extends State<MapScreen> with RouteAware {
     );
 
     setState(() {
-      Future<void> _removePin() async {
-        // await pinController.removePin(pin.id);
-        setState(() {
-          // pins.removeWhere((e) => e.id == pin.id);
-          _markers.removeWhere((e) => e.markerId.value == _latLng.toString());
-        });
-        _customInfoWindowController.hideInfoWindow!();
-      }
-
       _markers.add(
         Marker(
           markerId: MarkerId(_latLng.toString()),
@@ -342,7 +333,6 @@ class _MapState extends State<MapScreen> with RouteAware {
                 controller: _customInfoWindowController,
                 location: location,
                 createPin: _createPin,
-                removePin: _removePin,
               ),
               _latLng,
             );
