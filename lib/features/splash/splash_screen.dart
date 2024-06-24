@@ -23,6 +23,7 @@ class _Splash extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
+      debugShowCheckedModeBanner: false,
       home: Scaffold(
           body: Column(children: [
         SizedBox(

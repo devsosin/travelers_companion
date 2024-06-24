@@ -4,6 +4,7 @@ import 'features/auth/providers/user.dart';
 import 'features/home/base.dart';
 import 'global/constants/routes.dart';
 import 'global/constants/theme.dart';
+import 'global/providers/language.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -13,6 +14,7 @@ void main() async {
   await dotenv.load(fileName: 'assets/.env'); // .env 파일 로드
 
   runApp(MultiProvider(providers: [
+    ChangeNotifierProvider(create: (_) => LangProvider()),
     ChangeNotifierProvider(create: (_) => UserProvider()),
   ], child: const TCApp()));
 }
@@ -20,9 +22,6 @@ void main() async {
 class TCApp extends StatelessWidget {
   const TCApp({super.key});
 
-  // 여기에 사용자의 테마 선호도를 결정하는 로직을 포함시키거나,
-  // 앱 상태 관리를 통해 전역적으로 관리할 수 있습니다.
-  // 이 예제에서는 단순화를 위해 `ThemePreference.light`를 기본값으로 사용합니다.
   final ThemePreference userThemePreference = ThemePreference.light;
 
   @override
@@ -30,6 +29,7 @@ class TCApp extends StatelessWidget {
     return MaterialApp(
       navigatorObservers: [routeObserver],
       initialRoute: RouteName.splash,
+      debugShowCheckedModeBanner: false,
       theme:
           userThemePreference == ThemePreference.light ? light : null, // 라이트 테마
       darkTheme:

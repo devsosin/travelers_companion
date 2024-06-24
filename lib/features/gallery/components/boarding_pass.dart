@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/global/constants/countries.dart';
 import 'package:travelers_companion/global/constants/styles.dart';
 
 import '../../map/model/location.dart';
@@ -21,40 +22,6 @@ class BoardingPass extends StatelessWidget {
       this.gallery,
       this.location,
       this.isSelected = false});
-
-  Map<String, String> countryMap = {
-    "Afghanistan": "AFG",
-    "Australia": "AUS",
-    "Austria": "AUT",
-    "Belgium": "BEL",
-    "Brazil": "BRA",
-    "Canada": "CAN",
-    "China": "CHN",
-    "Denmark": "DNK",
-    "Egypt": "EGY",
-    "France": "FRA",
-    "Germany": "DEU",
-    "India": "IND",
-    "Indonesia": "IDN",
-    "Italy": "ITA",
-    "Japan": "JPN",
-    "Mexico": "MEX",
-    "Netherlands": "NLD",
-    "New Zealand": "NZL",
-    "Norway": "NOR",
-    "Russia": "RUS",
-    "Saudi Arabia": "SAU",
-    "South Africa": "ZAF",
-    "South Korea": "KOR",
-    "Spain": "ESP",
-    "Sweden": "SWE",
-    "Switzerland": "CHE",
-    "Thailand": "THA",
-    "Turkey": "TUR",
-    "United Arab Emirates": "ARE",
-    "United Kingdom": "GBR",
-    "United States": "USA"
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -125,10 +92,17 @@ class BoardingPass extends StatelessWidget {
                               Text(
                                 // 나라
                                 gallery != null
-                                    ? countryMap[
-                                        gallery!.location.country.trim()]!
+                                    ? countryCodes[gallery!.location.country
+                                                .trim()] !=
+                                            null
+                                        ? countryCodes[
+                                            gallery!.location.country.trim()]!
+                                        : ''
                                     : location != null
-                                        ? countryMap[location!.country]!
+                                        ? countryCodes[location!.country] !=
+                                                null
+                                            ? countryCodes[location!.country]!
+                                            : ''
                                         : '',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(

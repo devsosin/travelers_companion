@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travelers_companion/global/components/buttons/checkbox_button.dart';
 import 'package:travelers_companion/global/components/modal/services/open_modal.dart';
+import 'package:travelers_companion/global/constants/toc.dart';
 
 class TermsOfUseCheckes extends StatefulWidget {
   void Function(List<bool> x) onChanged;
@@ -52,14 +53,8 @@ class _TermsOfUseState extends State<TermsOfUseCheckes> {
             isChecked: _selectedValues[1],
             onClicked: () => _check(1),
             child: _ViewTermsButton(
-                onPressed: () => openModal(
-                    context,
-                    '이용약관',
-                    Container(
-                      height: 120,
-                      color: Colors.red,
-                      child: Text('hello'),
-                    )))),
+                onPressed: () =>
+                    openModal(context, '서비스 이용약관', Text(TERMS_OF_USE)))),
         CheckBoxButtonComp(
             label: '(필수) 개인정보 수집 및 이용 동의',
             isChecked: _selectedValues[2],
@@ -67,12 +62,8 @@ class _TermsOfUseState extends State<TermsOfUseCheckes> {
             child: _ViewTermsButton(
                 onPressed: () => openModal(
                       context,
-                      '이용약관',
-                      Container(
-                        height: 120,
-                        color: Colors.red,
-                        child: Text('hello'),
-                      ),
+                      '개인정보 처리방침',
+                      Text(PRIVACY_POLICY),
                     ))),
         CheckBoxButtonComp(
             label: '(선택) 광고성 정보 수신 동의',

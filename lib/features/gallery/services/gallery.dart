@@ -13,7 +13,8 @@ class GalleryService extends AuthService {
     var response = await authenticatedGet("/galleries");
 
     if (response.statusCode == 200) {
-      final List<dynamic> json = jsonDecode(response.body);
+      String utf8String = utf8.decode(response.bodyBytes);
+      final List<dynamic> json = jsonDecode(utf8String);
       print('>>> get gallery $json');
       return GalleryListResponse.fromJson(json);
     } else if (response.statusCode == 401) {
@@ -28,12 +29,11 @@ class GalleryService extends AuthService {
     var response = await authenticatedGet("/galleries/$galleryId");
 
     if (response.statusCode == 200) {
-      // print(response.body);
-      final Map<String, dynamic> json = jsonDecode(response.body);
-      // print(json.toString());
+      String utf8String = utf8.decode(response.bodyBytes);
+      final Map<String, dynamic> json = jsonDecode(utf8String);
       return GalleryResponse.fromJson(json);
     } else if (response.statusCode == 401) {
-      print('user not logined');
+      throw Exception('user not logined failed');
     } else {
       print('response body --- ${response.statusCode}');
       throw Exception('get gallery failed');
@@ -46,7 +46,8 @@ class GalleryService extends AuthService {
     if (response.statusCode == 201) {
       print("gallery created");
       // gallery res
-      final Map<String, dynamic> json = jsonDecode(response.body);
+      String utf8String = utf8.decode(response.bodyBytes);
+      final Map<String, dynamic> json = jsonDecode(utf8String);
       print(json.toString());
     } else {
       print('response body --- ${response.statusCode}');

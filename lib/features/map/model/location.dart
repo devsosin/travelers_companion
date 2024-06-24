@@ -22,3 +22,19 @@ class Location extends LocationCreateReq {
         'country': country,
       };
 }
+
+class LocationMarker {
+  final String id;
+  final String name;
+  final String imageUrl;
+  final double latitude;
+  final double longitude;
+
+  LocationMarker({
+    required this.id,
+    required this.name,
+    required this.imageUrl,
+    required this.latitude,
+    required this.longitude,
+  });
+}

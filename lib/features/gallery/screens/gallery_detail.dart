@@ -36,23 +36,6 @@ class LoggingCacheManager extends CacheManager {
           repo: JsonCacheInfoRepository(databaseName: key),
           fileService: HttpFileService(),
         ));
-
-  // @override
-  // Stream<FileResponse> getFileStream(String url,
-  //     {Map<String, String>? headers, String? key, bool withProgress = false}) {
-  //   return super
-  //       .getFileStream(url, headers: headers, withProgress: withProgress)
-  //       .map((fileResponse) {
-  //     if (fileResponse is FileInfo) {
-  //       print("Loaded from cache: $url");
-  //     } else if (fileResponse is DownloadProgress) {
-  //       print("Download progress: $url ${fileResponse.progress! * 100}%");
-  //     } else {
-  //       print("Loaded from network: $url");
-  //     }
-  //     return fileResponse;
-  //   });
-  // }
 }
 
 class _GalleryState extends State<GalleryDetailScreen> {

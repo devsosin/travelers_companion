@@ -107,7 +107,10 @@ class InfoWindowComp extends StatelessWidget {
                     child: BaseButtonComp(
                         onClicked: () {
                           // 핀으로 갤러리 생성하면 기본적으로 삭제
-                          removePin!();
+                          if (removePin != null) {
+                            removePin!();
+                          }
+                          controller.hideInfoWindow!();
                           _openGalleryFormScreen(context);
                         },
                         label: '사진첩 추가',

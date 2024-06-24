@@ -1,4 +1,4 @@
-import 'package:travelers_companion/features/map/model/location.dart';
+import '../model/location.dart';
 
 import '../model/pin_req.dart';
 import '../model/pin_res.dart';
