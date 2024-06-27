@@ -1,4 +1,4 @@
-String TERMS_OF_USE = """# 이용약관
+const String TERMS_OF_USE_KR = """# 이용약관
 
 본 약관은 Sosin(이하 “회사”)와 서비스 이용자간의 이용 계약 관련 규정을 정하는 것을 목적으로 합니다.
 
@@ -42,7 +42,51 @@ String TERMS_OF_USE = """# 이용약관
 1. 서비스 이용에 관한 분쟁은 회사와 회원간의 합의에 의해 원만히 해결하여야 합니다.
 2. 본 약관에 정한 사항에 관하여 소송이 제기될 경우 민사소송법 등 관련 법령에 따른 법원을 관할 법원으로 합니다.""";
 
-String PRIVACY_POLICY = """## **1. 개인정보의 처리 목적**
+const String TERMS_OF_USE_EN = """# Terms and Conditions
+
+These terms and conditions are intended to regulate the agreement between Sosin (hereinafter referred to as "the Company") and the users of the service.
+
+## Article 1 (Purpose)
+
+These terms and conditions aim to regulate the rights, obligations, responsibilities, and other necessary matters concerning the use of services provided by the Company, such as "Traveling Side by Side" (hereinafter referred to as "the Service").
+
+## Article 2 (Effectiveness and Modification of Terms)
+
+1. These terms apply to all users who wish to use the Service.
+2. The Company may modify these terms as deemed necessary, and the modified terms will take effect by being posted in the service announcements.
+3. Members have the right to disagree with the modified terms, and if they do not agree, their use of the service may be restricted.
+
+## Article 3 (Membership Registration and Account Management)
+
+1. Membership registration is required to use this Service.
+2. The Company collects personal information to manage member information, which is governed by the privacy policy.
+3. Members must immediately notify the Company if there are any changes to their personal information.
+4. Members are responsible for managing their ID and password and may not transfer or lend them to others.
+
+## Article 4 (Use of the Service)
+
+1. Members must comply with the matters stipulated in these terms and the notices announced by the Company, and acts that violate the law and public order are prohibited.
+2. Members may not use information obtained from the service for commercial purposes or provide it to others without the explicit consent of the Company.
+3. The Company is not responsible for any problems that occur during the use of the service by members.
+
+## Article 5 (Suspension of Service Provision)
+
+1. The Company may suspend the provision of services in the following cases:
+    - Inevitable circumstances such as maintenance of service facilities.
+    - When necessary to ensure the stability of the service due to a surge in service usage.
+2. The Company may notify members in advance in the case of the aforementioned situations.
+
+## Article 6 (Disclaimer)
+
+1. The Company is not responsible for the inability to provide services due to force majeure such as natural disasters, war, terrorism, and hacking.
+2. The Company is not liable for any damages caused by the fault of members.
+
+## Article 7 (Jurisdiction and Governing Law)
+
+1. Disputes regarding the use of the service should be amicably resolved through agreement between the Company and the members.
+2. In the event of litigation concerning matters stipulated in these terms, the court governed by the relevant laws and regulations, such as the civil procedure law, shall have jurisdiction.""";
+
+const String PRIVACY_POLICY_KR = """## **1. 개인정보의 처리 목적**
 
 <소신>(이하 ‘회사’) 은 다음의 목적을 위하여 개인정보를 처리하고 있으며, 다음의 목적 이외의 용도로는 이용하지 않습니다.
 
@@ -197,3 +241,157 @@ String PRIVACY_POLICY = """## **1. 개인정보의 처리 목적**
 ▶ 대검찰청 사이버범죄수사단 : 02-3480-3573 (www.spo.go.kr)
 
 ▶ 경찰청 사이버안전국 : 182 (http://cyberbureau.police.go.kr)""";
+
+const String PRIVACY_POLICY_EN =
+    """## **1. Purpose of Personal Information Processing**
+
+Sosin (hereinafter referred to as 'the Company') processes personal information for the following purposes. The personal information is not used for any purpose other than those listed below.
+
+- Confirmation of customer's intention to sign up, identification and authentication in accordance with service provision to customers, membership maintenance and management, payment for goods or services, supply and delivery of goods or services, etc.
+
+## **2. Personal Information Processing and Retention Period**
+
+1. 'The Company' processes and retains personal information within the period of consent for retention and use obtained from the data subject or as prescribed by laws.
+2. The specific personal information processing and retention period is as follows:
+    - Customer sign-up and management: Membership registration through Kakao Sync and management via Kakao Channel
+    - Retention period: Deleted immediately upon withdrawal from Kakao Channel
+
+## **3. Rights and Duties of the Data Subject and Legal Representative**
+
+1. Data subjects can exercise the following rights regarding personal information protection at any time:
+    1. Request to view personal information
+    2. Request correction in case of errors, etc.
+    3. Request deletion
+    4. Request to stop processing
+
+## **4. Items of Personal Information Processed**
+
+1. *The Company* processes the following personal information items:
+
+    <**Personal Information Items Collected by the Company**>
+    
+    These are the personal information items you consent to provide when signing up as a member of the Company and when making customer inquiries.
+    
+    ■ **When signing up as a member** (Member)
+    
+    - Required items: Name, Email, Phone Number, Gender, Age Group
+    - Optional items: Date of birth
+    - Purpose of collection: Member management and marketing use by the Company
+    - Retention period: Destroyed immediately upon membership withdrawal or consent withdrawal
+    
+    ■ **When making a customer inquiry** (Non-member)
+    
+    - Required items: Type of inquiry, Name, Mobile Phone Number, Email, Details of Inquiry
+    - Purpose of collection: To respond to customer inquiries and consulting requests, to check service usage records for consulting
+    - Retention period: Retained for 2 years after receiving the inquiry (however, retained until the period prescribed by relevant laws)
+
+<**Kakao Personal Information Third-Party Provision Consent**>
+
+Below are the automatically collected items you consent to provide when signing up for ‘UrbanLadder’ membership (simple sign-up via Kakao account).
+
+- Required items: Profile information (nickname/profile picture), Kakao account (email), Kakao account (phone number), gender, age group, status and history of added KakaoTalk channels
+- Optional items: Birthday, year of birth
+- Purpose of collection: Member management and marketing use through the Company's Kakao Channel
+- Retention period: Destroyed immediately upon withdrawal from Kakao Channel or consent withdrawal
+
+1. *The Company* protects the personal information of children under the age of 14 by not allowing membership registration for those under 14 years of age.
+
+## **5. Destruction of Personal Information**
+
+'The Company' will destroy the personal information without delay once the purpose of processing the personal information has been achieved. The procedures, deadlines, and methods of destruction are as follows:
+
+- Destruction procedure
+
+    User information entered is transferred to a separate DB after the purpose is achieved (in the case of paper, to separate documents) and destroyed after being stored for a certain period according to internal policies and other relevant laws or destroyed immediately. Personal information transferred to the DB will not be used for any other purposes unless required by law.
+    
+- Destruction deadline
+
+    Personal information of the user will be destroyed within 5 days from the expiration of the retention period or within 5 days from the date it is deemed unnecessary, such as when the personal information processing purpose has been achieved, the related service has been discontinued, or the business has ended.
+
+## **6. Installation, Operation, and Refusal of Automatic Personal Information Collection Devices**
+
+1.  ‘The Company’ uses ‘cookies’ that store and retrieve user information from time to time to provide personalized services.
+2. Cookies are a small amount of information sent by the server (http) used to operate the website to the user's computer browser and may also be stored on the hard disk of the user's PC computer.
+    - a. Purpose of using cookies: To provide optimized information to users by identifying the visit and usage patterns of each service and websites visited, popular search terms, whether a secure connection is made, etc.
+    - b. Installation, operation, and refusal of cookies: You can refuse to store cookies by setting options in the Privacy menu in Internet options at the top of the web browser.
+    - c. If you refuse to store cookies, there may be difficulties in using customized services.
+
+## **7. Personal Information Protection Officer**
+
+1.  ‘The Company’ has designated the following personal information protection officer to be responsible for overseeing the processing of personal information and to handle complaints and remedy damage related to personal information processing.
+    
+    ▶ Personal Information Protection Officer
+    
+    Name: Choi Jaejin
+    
+    Position: Representative
+    
+    Rank: CEO
+    
+    Contact: 010-2143-1714, [sosincomp@gmail.com](mailto:sosincomp@gmail.com)
+    
+    ※ You will be connected to the personal information protection department.
+    
+    ▶ Personal Information Protection Department
+    
+    Department Name: Development Team
+    
+    Person in Charge: Choi Jaejin
+    
+    Contact: 010-2143-1714, [sosincomp@gmail.com](mailto:sosincomp@gmail.com)
+    
+2.  You can inquire with the personal information protection officer and the department mentioned above regarding all personal information protection-related inquiries, complaints, and damage remedy you encounter while using the ‘Company’s’ services (or business).
+    
+    ‘The Company’ will respond to and process the data subject's inquiries without delay.
+    
+
+## **8. Changes to the Personal Information Processing Policy**
+
+1.  This personal information processing policy will be applied from the enforcement date, and any additions, deletions, or corrections of changes according to laws and policies will be notified through announcements at least 7 days before the changes take effect.
+
+## **9. Measures to Ensure the Safety of Personal Information**
+
+***The Company*** complies with Article 29 of the Personal Information Protection Act and takes the following technical/administrative and physical measures to secure safety:
+
+1. Minimization and training of personal information handling staff
+    
+    Personal information is managed by designating and limiting it to the person in charge of handling it, thereby implementing measures to minimize and manage the personal information.
+    
+2.  Technical measures against hacking
+    
+    ‘The Company’ installs security programs to prevent personal information from being leaked or damaged by hacking or computer virus, regularly updates and checks them, installs the system in areas controlled from external access, and technically/physically monitors and blocks them.
+    
+3.  Encryption of personal information
+    
+    Users' personal information and passwords are stored and managed encrypted, so only the user can know it, and important data is encrypted or file locking function is used to secure it.
+    
+4.  Storage and falsification prevention of access records
+    
+    The access records to the personal information processing system are stored and managed for at least six months to prevent falsification, theft, or loss, and security functions are used to prevent this.
+    
+5.  Access restriction to personal information
+    
+    Necessary measures are taken to control access by granting, changing, and deleting access rights to the database system processing personal information, and intrusion prevention systems are used to control unauthorized access from outside.
+    
+
+## **10. Remedies for Infringement of Data Subject's Rights**
+
+The following agencies are separate from JP Innovation Inc., and if you are not satisfied with the company's personal information complaint handling, damage remedy results, or need more detailed assistance, please contact them.
+
+▶ Personal Information Infringement Report Center (Operated by Korea Internet & Security Agency)
+
+- Jurisdiction: Report of personal information infringement, application for consultation
+- Website: privacy.kisa.or.kr
+- Phone: (without area code) 118
+- Address: (58324) 3rd Floor, Personal Information Infringement Report Center, 9 Jinheung-gil, Naju-si, Jeollanam-do (Bitgaram-dong 301-2)
+
+▶ Personal Information Dispute Mediation Committee
+
+- Jurisdiction: Application for personal information dispute mediation, group dispute mediation (civil resolution)
+- Website: www.kopico.go.kr
+- Phone: (without area code) 1833-6972
+- Address: (03171) 4th Floor, Government Complex Seoul, 209 Sejong-daero, Jongno-gu, Seoul
+
+▶ Supreme Prosecutors' Office Cybercrime Investigation Division: 02-3480-3573 (www.spo.go.kr)
+
+▶ Cyber Safety Bureau of the National Police Agency: 182 (http://cyberbureau.police.go.kr)""";

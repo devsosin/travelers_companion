@@ -1,9 +1,13 @@
-import 'package:custom_info_window/custom_info_window.dart';
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:travelers_companion/features/gallery/screens/gallery_form.dart';
+import 'package:custom_info_window/custom_info_window.dart';
+
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
-import 'package:travelers_companion/global/constants/countries.dart';
+import 'package:travelers_companion/global/constants/cities.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
+
+import 'package:travelers_companion/features/gallery/screens/gallery_form.dart';
 
 import '../model/location.dart';
 
@@ -26,6 +30,44 @@ class InfoWindowComp extends StatelessWidget {
       MaterialPageRoute(
           builder: (context) => GalleryFormScreen(location: location)),
     );
+  }
+
+  String _getCountryName(String? name) {
+    if (name == null) return '';
+
+    final lang = Platform.localeName.split('_')[0];
+    if (lang == 'ko') {
+      return countryKoreans[name] ?? name;
+    }
+
+    return name;
+  }
+
+  String _getCityName(String? name1, String? name2) {
+    if (name1 == null && name2 == null) return '';
+
+    final nameKorean1 = checkCityExist(name1);
+    final nameKorean2 = checkCityExist(name2);
+
+    if (nameKorean1 != null) {
+      return nameKorean1;
+    }
+    if (nameKorean2 != null) {
+      return nameKorean2;
+    }
+    String targetName = '';
+    if (name1!.isEmpty) {
+      targetName = name2!;
+    }
+    if (name2!.isEmpty) {
+      targetName = name1;
+    }
+
+    if (targetName.isEmpty) {
+      targetName = name1.length < name2.length ? name1 : name2;
+    }
+
+    return targetName;
   }
 
   @override
@@ -69,14 +111,13 @@ class InfoWindowComp extends StatelessWidget {
                     child: Row(children: [
                       // 국가별 이미지 가져오기
                       Image.network(
-                        countryIcons[location.country] != null
-                            ? countryIcons[location.country]!
-                            : 'https://cdn-icons-png.flaticon.com/32/39/39897.png',
+                        countryIcons[location.country] ??
+                            'https://cdn-icons-png.flaticon.com/32/39/39897.png',
                         width: 14.0,
                       ),
                       SizedBox(width: 12.0),
                       Text(
-                        location.country, // 한글로 변환
+                        _getCountryName(location.country),
                         style: TextStyle(color: gray3Color),
                       ),
                     ]),
@@ -91,16 +132,17 @@ class InfoWindowComp extends StatelessWidget {
           ),
           SizedBox(height: 12.0),
           // body
-          Center(
-              child: Text(
-            location.state != '' ? location.state : location.village, // 줌 상태 체크
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
-          )),
-          SizedBox(height: 12.0),
+          Expanded(
+            child: Center(
+                child: Text(
+              _getCityName(location.city, location.state),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+            )),
+          ),
           // 버튼
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.0),
+            padding: EdgeInsets.all(8.0),
             child: Row(
               children: [
                 Flexible(
@@ -113,7 +155,7 @@ class InfoWindowComp extends StatelessWidget {
                           controller.hideInfoWindow!();
                           _openGalleryFormScreen(context);
                         },
-                        label: '사진첩 추가',
+                        label: guides.infoWindowText.addGallery,
                         iconColor: mainColor,
                         bgColor: subColor)),
                 SizedBox(width: 8.0),
@@ -127,12 +169,14 @@ class InfoWindowComp extends StatelessWidget {
                             createPin!();
                           }
                         },
-                        label: removePin != null ? '핀 제거' : '핀 등록',
+                        label: removePin != null
+                            ? guides.infoWindowText.deletePin
+                            : guides.infoWindowText.addPin,
                         iconColor: mainColor,
                         bgColor: subColor)),
               ],
             ),
-          ),
+          )
         ],
       ),
     );

@@ -16,9 +16,6 @@ class LocationController {
       locationInfo[0],
       locationInfo[1],
       locationInfo[2],
-      locationInfo[3],
-      locationInfo[4],
-      locationInfo[5],
     );
 
     return await locationService.createLocation(locationReq);

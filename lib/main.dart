@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:travelers_companion/features/splash/splash_screen.dart';
 import 'features/auth/providers/user.dart';
-import 'features/home/base.dart';
-import 'global/constants/routes.dart';
 import 'global/constants/theme.dart';
-import 'global/providers/language.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -14,7 +12,6 @@ void main() async {
   await dotenv.load(fileName: 'assets/.env'); // .env 파일 로드
 
   runApp(MultiProvider(providers: [
-    ChangeNotifierProvider(create: (_) => LangProvider()),
     ChangeNotifierProvider(create: (_) => UserProvider()),
   ], child: const TCApp()));
 }
@@ -28,7 +25,6 @@ class TCApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorObservers: [routeObserver],
-      initialRoute: RouteName.splash,
       debugShowCheckedModeBanner: false,
       theme:
           userThemePreference == ThemePreference.light ? light : null, // 라이트 테마
@@ -39,8 +35,7 @@ class TCApp extends StatelessWidget {
           : (userThemePreference == ThemePreference.light
               ? ThemeMode.light
               : ThemeMode.dark),
-      home: const BaseApp(),
-      routes: namedRoutes,
+      home: SplashScreen(),
       onUnknownRoute: (settings) {
         return MaterialPageRoute(builder: (context) => _UnknownPage());
       },

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travelers_companion/global/components/buttons/checkbox_button.dart';
 import 'package:travelers_companion/global/components/modal/services/open_modal.dart';
-import 'package:travelers_companion/global/constants/toc.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
 class TermsOfUseCheckes extends StatefulWidget {
   void Function(List<bool> x) onChanged;
@@ -39,34 +39,34 @@ class _TermsOfUseState extends State<TermsOfUseCheckes> {
     return Column(
       children: <Widget>[
         CheckBoxButtonComp(
-            label: '약관 전체 동의',
+            label: guides.tocPageText.agreeAll,
             isChecked: _selectedValues.every((element) => element == true),
             onClicked: _checkAll,
             isBold: true),
         Divider(color: Color(0xFFDADADA)),
         CheckBoxButtonComp(
-            label: '(필수) 본인은 만 14세 이상입니다.',
+            label: guides.tocPageText.agreeAge,
             isChecked: _selectedValues[0],
             onClicked: () => _check(0)),
         CheckBoxButtonComp(
-            label: '(필수) 서비스 이용약관 동의',
+            label: guides.tocPageText.agreeTou,
             isChecked: _selectedValues[1],
             onClicked: () => _check(1),
             child: _ViewTermsButton(
-                onPressed: () =>
-                    openModal(context, '서비스 이용약관', Text(TERMS_OF_USE)))),
+                onPressed: () => openModal(context, guides.tocPageText.labelTou,
+                    Text(guides.tocPageText.termsOfUse)))),
         CheckBoxButtonComp(
-            label: '(필수) 개인정보 수집 및 이용 동의',
+            label: guides.tocPageText.agreePp,
             isChecked: _selectedValues[2],
             onClicked: () => _check(2),
             child: _ViewTermsButton(
                 onPressed: () => openModal(
                       context,
-                      '개인정보 처리방침',
-                      Text(PRIVACY_POLICY),
+                      guides.tocPageText.labelPp,
+                      Text(guides.tocPageText.privacyPolicy),
                     ))),
         CheckBoxButtonComp(
-            label: '(선택) 광고성 정보 수신 동의',
+            label: guides.tocPageText.agreeMarketing,
             isChecked: _selectedValues[3],
             onClicked: () => _check(3)),
       ],

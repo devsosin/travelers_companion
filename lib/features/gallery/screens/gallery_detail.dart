@@ -1,15 +1,14 @@
 import 'dart:async';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
+import 'gallery_base.dart';
 import '../controllers/gallery.dart';
 import '../model/gallery.dart';
 import '../services/gallery.dart';
-
 import '../components/boarding_pass.dart';
-import 'gallery_base.dart';
 
 class GalleryDetailScreen extends StatefulWidget {
   String galleryId;
@@ -94,7 +93,6 @@ class _GalleryState extends State<GalleryDetailScreen> {
   }
 
   void startSlide() {
-    // 자동 슬라이드 기능을 위한 타이머 설정
     _timer = Timer.periodic(Duration(milliseconds: 1000), (Timer timer) {
       if (_pageController.hasClients) {
         setState(() {

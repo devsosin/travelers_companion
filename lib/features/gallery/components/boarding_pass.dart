@@ -1,7 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
-import 'package:travelers_companion/global/constants/countries.dart';
+import 'package:travelers_companion/global/constants/cities.dart';
 import 'package:travelers_companion/global/constants/styles.dart';
 
 import '../../map/model/location.dart';
@@ -22,6 +24,39 @@ class BoardingPass extends StatelessWidget {
       this.gallery,
       this.location,
       this.isSelected = false});
+
+  String _getCountryCode(String? name) {
+    if (name == null) return '';
+    return countryCodes[name] ?? name.substring(0, min(name.length, 3));
+  }
+
+  String _choiceName(String? name1, String? name2) {
+    if (name1 == null && name2 == null) return '';
+
+    final nameKorean1 = checkCityExist(name1);
+    final nameKorean2 = checkCityExist(name2);
+
+    if (nameKorean1 != null) {
+      return name1!;
+    }
+    if (nameKorean2 != null) {
+      return name2!;
+    }
+
+    String targetName = '';
+    if (name1!.isEmpty) {
+      targetName = name2!;
+    }
+    if (name2!.isEmpty) {
+      targetName = name1;
+    }
+
+    if (targetName.isEmpty) {
+      targetName = name1.length < name2.length ? name1 : name2;
+    }
+
+    return targetName;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,17 +127,10 @@ class BoardingPass extends StatelessWidget {
                               Text(
                                 // 나라
                                 gallery != null
-                                    ? countryCodes[gallery!.location.country
-                                                .trim()] !=
-                                            null
-                                        ? countryCodes[
-                                            gallery!.location.country.trim()]!
-                                        : ''
+                                    ? _getCountryCode(
+                                        gallery!.location.country.trim())
                                     : location != null
-                                        ? countryCodes[location!.country] !=
-                                                null
-                                            ? countryCodes[location!.country]!
-                                            : ''
+                                        ? _getCountryCode(location!.country)
                                         : '',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -111,11 +139,14 @@ class BoardingPass extends StatelessWidget {
                               ),
                               Text(
                                 gallery != null
-                                    ? gallery!.location.village.toUpperCase()
+                                    ? _choiceName(gallery!.location.city,
+                                            gallery!.location.state)
+                                        .toUpperCase()
                                     : location != null
-                                        ? location!.village.toUpperCase()
+                                        ? _choiceName(
+                                                location!.city, location!.state)
+                                            .toUpperCase()
                                         : '',
-                                // 'OSAKA',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,

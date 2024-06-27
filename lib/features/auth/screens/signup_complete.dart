@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
 class SignupCompleteScreen extends StatelessWidget {
   final String emailId;
@@ -21,7 +23,7 @@ class SignupCompleteScreen extends StatelessWidget {
                       children: [
                         SizedBox(height: 72.0),
                         Text(
-                          '환영합니다 !',
+                          guides.emailCompletePage.welcome,
                           textAlign: TextAlign.left,
                           style: TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 36.0),
@@ -30,30 +32,21 @@ class SignupCompleteScreen extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              '이메일 주소',
+                              guides.emailCompletePage.emailTitle,
                               style: TextStyle(
                                   color: mainColor,
                                   fontSize: 18.0,
                                   fontWeight: FontWeight.bold),
                             ),
                             Text(
-                              '를 인증해주세요',
+                              guides.emailCompletePage.verifyText,
                               style: TextStyle(fontSize: 18.0),
                             )
                           ],
                         ),
                         SizedBox(height: 48.0),
                         Text(
-                          """이메일 주소 인증을 위한 메일이 발송되었습니다.\n\n회원가입 완료를 위한 
-이메일 인증을 진행해주세요.
-
-가입 이메일 주소 : $emailId
-
-이메일 주소를 잘못 입력하신 경우
-‘고객센터’ (sosincomp@gmail.com)로
-이메일 주소 수정을 요청해 주시기 바랍니다.
-
-이메일을 받지 못하셨나요?""",
+                          guides.emailCompletePage.guideVerify(emailId),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: gray1Color),
                         ),
@@ -66,7 +59,7 @@ class SignupCompleteScreen extends StatelessWidget {
                               flex: 2,
                               child: BaseButtonComp(
                                 onClicked: () {},
-                                label: '이메일 재발송',
+                                label: guides.emailCompletePage.sendAgain,
                                 iconColor: mainColor,
                                 bgColor: subColor,
                                 imagePath: Icons.email_outlined,
@@ -81,7 +74,7 @@ class SignupCompleteScreen extends StatelessWidget {
                         onClicked: () {
                           Navigator.of(context).pop();
                         },
-                        label: '홈으로 이동',
+                        label: guides.emailCompletePage.toHome,
                         iconColor: gray3Color,
                         bgColor: mainColor)
                   ],

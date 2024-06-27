@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_naver_login/flutter_naver_login.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_naver_login/flutter_naver_login.dart';
+
+import 'package:travelers_companion/global/constants/texts.dart';
+import 'package:travelers_companion/global/components/buttons/base_button.dart';
+
+import '../providers/user.dart';
 import '../constants/login_platform.dart';
 import '../controllers/google_login.dart';
 import '../controllers/naver_login.dart';
 import '../model/user_req.dart';
 import '../services/oauth.dart';
-import 'package:travelers_companion/global/components/buttons/base_button.dart';
-
-import '../providers/user.dart';
 import 'email_login.dart';
 import 'email_signup.dart';
 import 'phone_login.dart';
@@ -57,13 +59,13 @@ class _LoginState extends State<LoginScreen> {
             child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
-                    '여행은 너와 함께',
+                    guides.appText.slogan,
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '나란히 여행',
+                    guides.appText.appName,
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -71,7 +73,7 @@ class _LoginState extends State<LoginScreen> {
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '우리의 여정 함께하기',
+                    guides.appText.together,
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                 ]),
@@ -109,7 +111,7 @@ class _LoginState extends State<LoginScreen> {
                   }
                 });
               },
-              label: '네이버로 로그인하기',
+              label: guides.loginPageText.naverLogin,
               iconColor: Colors.white,
               bgColor: Color(0xFF03C75A),
               imagePath: 'assets/icons/naver.png',
@@ -136,7 +138,7 @@ class _LoginState extends State<LoginScreen> {
                   }
                 });
               },
-              label: '구글로 로그인하기',
+              label: guides.loginPageText.googleLogin,
               iconColor: Colors.black,
               bgColor: Colors.white,
               imagePath: 'assets/icons/google.png',
@@ -147,7 +149,7 @@ class _LoginState extends State<LoginScreen> {
             ),
             BaseButtonComp(
               onClicked: () => _openPhoneLoginScreen(context),
-              label: '휴대폰번호로 로그인하기',
+              label: guides.loginPageText.phoneLogin,
               iconColor: Colors.black,
               bgColor: Colors.white,
               imagePath: 'assets/icons/phone.png',
@@ -163,7 +165,7 @@ class _LoginState extends State<LoginScreen> {
                       foregroundColor: Color(0xFF707070),
                       textStyle:
                           TextStyle(decoration: TextDecoration.underline)),
-                  child: Text('이메일로 로그인'),
+                  child: Text(guides.loginPageText.emailLogin),
                 ),
                 Text(
                   '|',
@@ -177,7 +179,7 @@ class _LoginState extends State<LoginScreen> {
                       foregroundColor: Color(0xFF707070),
                       textStyle:
                           TextStyle(decoration: TextDecoration.underline)),
-                  child: Text('이메일로 회원가입'),
+                  child: Text(guides.loginPageText.emailSignup),
                 ),
                 Spacer()
               ],
@@ -188,7 +190,7 @@ class _LoginState extends State<LoginScreen> {
             TextButton(
               onPressed: () {},
               style: TextButton.styleFrom(foregroundColor: Color(0xFFDADADA)),
-              child: Text('로그인에 문제가 있으신가요?'),
+              child: Text(guides.loginPageText.loginProblem),
             )
           ],
         ),

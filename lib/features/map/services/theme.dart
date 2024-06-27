@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:travelers_companion/global/services/api.dart';
 
@@ -6,7 +7,8 @@ import '../model/theme_res.dart';
 
 class ThemeService extends AuthService {
   Future<ThemeListResponse> getThemes() async {
-    var response = await authenticatedGet("/themes");
+    String lang = Platform.localeName.split('_')[0] == 'ko' ? 'ko' : 'en';
+    var response = await authenticatedGet("/themes?lang=$lang");
 
     if (response.statusCode == 200) {
       String utf8String = utf8.decode(response.bodyBytes);

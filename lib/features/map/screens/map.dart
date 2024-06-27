@@ -1,14 +1,16 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
-
-import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:custom_info_window/custom_info_window.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
 import 'package:travelers_companion/main.dart';
+import 'package:travelers_companion/global/constants/cities.dart';
 import 'package:travelers_companion/global/components/buttons/badge_button.dart';
-import 'package:travelers_companion/global/constants/countries.dart';
 
+import 'google_map.dart';
 import '../utils/custom_marker.dart';
 import '../controllers/pin.dart';
 import '../../auth/providers/user.dart';
@@ -26,8 +28,6 @@ import '../model/pin.dart';
 import '../model/pin_res.dart';
 import '../services/location.dart';
 import '../services/pin.dart';
-import '../utils/manage_pref.dart';
-import 'google_map.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -38,7 +38,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapState extends State<MapScreen> with RouteAware {
   // 지도 관련
-  GoogleMapController? mapController;
+  GoogleMapController? _mapController;
   final CustomInfoWindowController _customInfoWindowController =
       CustomInfoWindowController();
   final Set<Marker> _markers = {};
@@ -100,6 +100,7 @@ class _MapState extends State<MapScreen> with RouteAware {
 
   @override
   void dispose() {
+    _mapController?.dispose();
     _customInfoWindowController.dispose();
     routeObserver.unsubscribe(this);
     super.dispose();
@@ -125,24 +126,12 @@ class _MapState extends State<MapScreen> with RouteAware {
   }
 
   void _onMapCreated(GoogleMapController? controller) {
-    mapController = controller;
+    _mapController = controller;
     _customInfoWindowController.googleMapController = controller;
-
-    getLastLocation().then((savedLocation) {
-      if (savedLocation != null) {
-        LatLng lastPosition =
-            LatLng(savedLocation['latitude']!, savedLocation['longitude']!);
-        mapController?.animateCamera(
-          CameraUpdate.newCameraPosition(
-            CameraPosition(target: lastPosition, zoom: 8.0),
-          ),
-        );
-      }
-    });
   }
 
   void changePosition(double x, double y) {
-    mapController?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(x, y), 5));
+    _mapController?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(x, y), 5));
   }
 
   @override
@@ -153,7 +142,7 @@ class _MapState extends State<MapScreen> with RouteAware {
 
   @override
   void didPopNext() {
-    print('>>> pop next 호출');
+    // print('>>> pop next 호출');
     setState(() {
       _markers.clear();
     });
@@ -271,7 +260,7 @@ class _MapState extends State<MapScreen> with RouteAware {
     try {
       res = await locationCreate(latlang.latitude, latlang.longitude);
     } catch (e) {
-      print(">>> user not logined");
+      print(">>> user not logined, $e");
       return;
     }
     LatLng _latLng = latlang;
@@ -343,6 +332,34 @@ class _MapState extends State<MapScreen> with RouteAware {
     });
   }
 
+  String? _getCityName(String? name1, String? name2) {
+    if (name1 == null && name2 == null) return null;
+
+    final nameKorean1 = checkCityExist(name1);
+    final nameKorean2 = checkCityExist(name2);
+
+    if (nameKorean1 != null) {
+      return nameKorean1;
+    }
+    if (nameKorean2 != null) {
+      return nameKorean2;
+    }
+
+    String targetName = '';
+    if (name1!.isEmpty) {
+      targetName = name2!;
+    }
+    if (name2!.isEmpty) {
+      targetName = name1;
+    }
+
+    if (targetName.isEmpty) {
+      targetName = name1.length < name2.length ? name1 : name2;
+    }
+
+    return targetName.substring(0, min(targetName.length, 20));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -358,7 +375,7 @@ class _MapState extends State<MapScreen> with RouteAware {
           CustomInfoWindow(
             controller: _customInfoWindowController,
             width: MediaQuery.of(context).size.width / 1.7,
-            height: 136,
+            height: 172,
             offset: 50,
           ),
           Padding(
@@ -368,7 +385,6 @@ class _MapState extends State<MapScreen> with RouteAware {
               children: [
                 SearchComp(changeLocation: (x, y) {
                   _onAddMarkerButtonPressed(LatLng(x, y));
-
                   changePosition(x, y);
                 }),
                 Row(
@@ -381,16 +397,11 @@ class _MapState extends State<MapScreen> with RouteAware {
                         child: Row(
                           children: pins.reversed
                               .map(
-                                // 간격이 너무 넓은디?
-                                // 아이콘 이미지 -> 국가 아이콘으로 변경
                                 (pin) => BadgeButtonComp(
-                                  icon: countryIcons[pin.location
-                                      .country], // Icons.holiday_village,
-                                  label: pin.location.village != ''
-                                      ? pin.location.village
-                                      : pin.location.state != ''
-                                          ? pin.location.state
-                                          : '나의 핀',
+                                  icon: countryIcons[pin.location.country],
+                                  label: _getCityName(pin.location.city,
+                                          pin.location.state) ??
+                                      guides.pinDefault, // # pin text
                                   iconColor: Color(0xFF222222),
                                   onPressed: () {
                                     changePosition(

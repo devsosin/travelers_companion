@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:travelers_companion/features/auth/screens/auth.dart';
+
 import 'package:travelers_companion/global/components/nav/bottom_nav.dart';
 
+import '../auth/screens/auth.dart';
 import '../map/screens/map.dart';
 import '../plan/screens/plan.dart';
 

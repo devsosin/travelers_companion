@@ -1,13 +1,13 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:travelers_companion/features/gallery/screens/gallery_detail.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
 import 'package:travelers_companion/global/constants/colors.dart';
 
-import '../../gallery/model/gallery.dart';
+import 'package:travelers_companion/features/gallery/model/gallery.dart';
+import 'package:travelers_companion/features/gallery/screens/gallery_detail.dart';
 
 class GalleryItem extends StatelessWidget {
-  final String _imagePath = 'assets/samples/test.png';
   final String _imageHost = dotenv.env['IMAGE_HOST']!;
 
   Gallery gallery;
@@ -48,10 +48,6 @@ class GalleryItem extends StatelessWidget {
                       child: Image(
                         image: CachedNetworkImageProvider(
                           '$_imageHost/w140/${gallery.photos[0]}',
-                          // placeholder: (context, url) =>
-                          //     CircularProgressIndicator(),
-                          // errorWidget: (context, url, error) =>
-                          //     Icon(Icons.error),
                         ),
                       ),
                     )),

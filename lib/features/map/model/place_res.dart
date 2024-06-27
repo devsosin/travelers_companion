@@ -2,7 +2,8 @@ import 'place.dart';
 
 class PlaceResponse {
   String _id;
-  final String city;
+  final String name;
+  final bool isCity;
   final String country;
   final double lat;
   final double lng;
@@ -10,7 +11,8 @@ class PlaceResponse {
 
   PlaceResponse(
       {required id,
-      required this.city,
+      required this.name,
+      required this.isCity,
       required this.country,
       required this.lat,
       required this.lng,
@@ -21,7 +23,8 @@ class PlaceResponse {
   factory PlaceResponse.fromJson(Map<String, dynamic> json) {
     return PlaceResponse(
       id: json['_id'] as String,
-      city: json['city'] as String,
+      name: json['name'] as String,
+      isCity: json['is_city'] as bool,
       country: json['country'] as String,
       lat: json['lat'] as double,
       lng: json['lng'] as double,
@@ -33,7 +36,7 @@ class PlaceResponse {
   String get id => _id;
 
   Place toEntity() {
-    return Place(id, city, country, lat, lng, clickCount);
+    return Place(id, name, isCity, country, lat, lng, clickCount);
   }
 }
 

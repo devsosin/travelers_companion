@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:travelers_companion/features/map/components/gallery_list.dart';
 import 'package:travelers_companion/global/constants/styles.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
+import 'gallery_list.dart';
 import 'gallery_filter.dart';
 
 class GalleryModal extends StatefulWidget {
@@ -71,7 +72,7 @@ class _ModalState extends State<GalleryModal> {
                         ? Icons.arrow_back_ios_outlined
                         : Icons.filter_alt)),
                 Text(
-                  _isFilter ? '필터' : 'Trip Memory',
+                  _isFilter ? guides.filterLabel : 'Trip Memory',
                   style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
                 ),
                 IconButton(

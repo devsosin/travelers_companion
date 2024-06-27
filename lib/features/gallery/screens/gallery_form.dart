@@ -1,18 +1,19 @@
-import 'dart:async';
 import 'dart:io';
-
-import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'dart:async';
+import 'package:mime/mime.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mime/mime.dart';
-import 'package:travelers_companion/features/gallery/model/gallery_req.dart';
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:travelers_companion/features/map/model/location.dart';
+
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/modal/services/open_modal.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
 import '../components/boarding_pass.dart';
 import '../controllers/gallery.dart';
+import '../model/gallery_req.dart';
 import '../model/photo_res.dart';
 import '../services/gallery.dart';
 import 'gallery_base.dart';
@@ -116,7 +117,7 @@ class _GalleryState extends State<GalleryFormScreen> {
   void _openDatePicker() {
     openModal(
       context,
-      '날짜 선택',
+      guides.galleryPageText.formDatePicker,
       Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0),
           child: Column(children: [
@@ -134,7 +135,7 @@ class _GalleryState extends State<GalleryFormScreen> {
             ),
             BaseButtonComp(
                 onClicked: () => Navigator.of(context).pop(),
-                label: '확인',
+                label: guides.okBtnText,
                 iconColor: gray3Color,
                 bgColor: mainColor)
           ])),
@@ -161,7 +162,7 @@ class _GalleryState extends State<GalleryFormScreen> {
   Widget build(BuildContext context) {
     print(widget.location.toJson());
     return GalleryBaseScreen(
-        title: '여행 기억하기',
+        title: guides.galleryPageText.formTitle,
         child: Column(
           children: [
             GestureDetector(
@@ -258,7 +259,7 @@ class _GalleryState extends State<GalleryFormScreen> {
             SizedBox(height: 12.0),
             BaseButtonComp(
                 onClicked: _createGallery,
-                label: '추억 남기기',
+                label: guides.galleryPageText.formCreateButton,
                 iconColor: gray3Color,
                 bgColor: _dateIsSelected &&
                         _uploadStatus.where((element) => !element).isEmpty

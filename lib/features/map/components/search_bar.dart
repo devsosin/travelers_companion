@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
+
+import 'package:travelers_companion/global/components/buttons/badge_text_button.dart';
+import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/global/constants/styles.dart';
 
 import '../../auth/providers/user.dart';
 import '../model/theme.dart';
@@ -9,10 +14,6 @@ import '../services/place.dart';
 import '../controllers/theme.dart';
 import '../controllers/place.dart';
 import 'search_item.dart';
-
-import 'package:travelers_companion/global/components/buttons/badge_text_button.dart';
-import 'package:travelers_companion/global/constants/colors.dart';
-import 'package:travelers_companion/global/constants/styles.dart';
 
 class SearchComp extends StatefulWidget {
   final void Function(double, double) changeLocation;
@@ -72,7 +73,7 @@ class _SearchState extends State<SearchComp> {
             .entries
             .map((entry) => {
                   'id': entry.key,
-                  'text': entry.value.city.replaceAll(" ", "").toLowerCase()
+                  'text': entry.value.name.replaceAll(" ", "").toLowerCase()
                 })
             .toList();
       });
@@ -121,7 +122,15 @@ class _SearchState extends State<SearchComp> {
           Visibility(
               child: IconButton(
             icon: Icon(_expand ? Icons.keyboard_arrow_left : Icons.menu),
-            onPressed: () => expandSearch(!_expand),
+            onPressed: () {
+              expandSearch(!_expand);
+              if (!_expand) {
+                searchController.clear();
+                setState(() {
+                  _searchText = "";
+                });
+              }
+            },
           )),
           SizedBox(
             width: 24,
@@ -134,7 +143,7 @@ class _SearchState extends State<SearchComp> {
             child: TextField(
               controller: searchController,
               decoration: InputDecoration(
-                  hintText: '여행할 나라, 도시 검색',
+                  hintText: guides.searchHint,
                   border: InputBorder.none,
                   hintStyle: TextStyle(color: Color(0xFFDADADA))),
               focusNode: _focusNode,
@@ -212,9 +221,7 @@ class _SearchExpandState extends State<SearchExpand> {
 
   Future<void> getThemes() async {
     try {
-      final themeList = (await themeController.getThemes())?.themes;
-
-      if (themeList == null) return;
+      final themeList = (await themeController.getThemes()).themes;
       setState(() {
         themes = themeList;
       });
@@ -231,64 +238,60 @@ class _SearchExpandState extends State<SearchExpand> {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-        child: SingleChildScrollView(
-      padding: EdgeInsets.all(5.0),
-      // 기본 - 최근 여행 뱃지
-      child: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(5.0),
+        // 기본 - 최근 여행 뱃지
+        child: Padding(
+          padding: EdgeInsets.all(16.0),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: widget.searchText.isNotEmpty
                 // 한번에 처리하는건 무리가 있음
                 ? widget.searchPlaces
                     .where((sp) => sp['text'].contains(widget.searchText))
-                    .take(10)
+                    .take(20)
                     .map((item) => SearchItemComp(
-                        text: widget.places[item['id']].city,
+                        text: widget.places[item['id']].name,
                         onClick: () {
                           widget.clickPlace(widget.places[item['id']].id);
                           widget.changeLocation(widget.places[item['id']].lat,
                               widget.places[item['id']].lng);
                         }))
                     .toList()
-                : [
-                    // 테마들
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: themes
-                          .map(
-                            (theme) => Padding(
-                              padding: EdgeInsets.only(bottom: 28.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(theme.title,
-                                      style: TextStyle(color: gray1Color)),
-                                  SizedBox(
-                                    height: 16.0,
-                                  ),
-                                  Wrap(
-                                    spacing: 12.0,
-                                    children: theme.places
-                                        .map((place) => TextBadgeButtonComp(
-                                            onPressed: () {
-                                              themeController.clickThemePlace(
-                                                  theme.id, place.id);
-                                              widget.changeLocation(
-                                                  place.lat, place.lng);
-                                            },
-                                            label: place.city,
-                                            textColor: gray1Color))
-                                        .toList(),
-                                  )
-                                ],
-                              ),
+                : themes
+                    .map(
+                      (theme) => Padding(
+                        padding: EdgeInsets.only(bottom: 28.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(theme.title,
+                                style: TextStyle(color: gray1Color)),
+                            SizedBox(
+                              height: 16.0,
                             ),
-                          )
-                          .toList(),
-                    ),
-                  ]),
+                            Wrap(
+                              spacing: 12.0,
+                              children: theme.places
+                                  .map((place) => TextBadgeButtonComp(
+                                      onPressed: () {
+                                        themeController.clickThemePlace(
+                                            theme.id, place.id);
+                                        widget.changeLocation(
+                                            place.lat, place.lng);
+                                      },
+                                      label: place.name,
+                                      textColor: gray1Color))
+                                  .toList(),
+                            )
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+          ),
+        ),
       ),
-    ));
+    );
   }
 }

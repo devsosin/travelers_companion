@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../constants/login_platform.dart';
+
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/components/inputs.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
 import '../controllers/user.dart';
 import '../services/user.dart';
 import '../providers/user.dart';
+import '../constants/login_platform.dart';
 
 class EmailLoginScreen extends StatefulWidget {
   EmailLoginScreen({super.key});
@@ -55,22 +57,24 @@ class _LoginState extends State<EmailLoginScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
-      appBar: AppBar(title: Text('로그인')),
+      appBar: AppBar(title: Text(guides.emailLoginPage.title)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: <Widget>[
             EmailInputField(
-              label: '이메일',
+              label: guides.emailLoginPage.username,
               onChanged: _setEmail,
             ),
             SizedBox(height: 16.0),
             PasswordInputField(
-                label: '비밀번호', onChanged: _setPassword, isPassword: true),
+                label: guides.emailLoginPage.password,
+                onChanged: _setPassword,
+                isPassword: true),
             SizedBox(height: 24.0),
             BaseButtonComp(
               onClicked: _loginWithEmail,
-              label: '로그인',
+              label: guides.emailLoginPage.loginBtn,
               iconColor: Colors.white,
               bgColor: Color(0xFFF14567),
             ),
@@ -85,7 +89,7 @@ class _LoginState extends State<EmailLoginScreen> {
                       foregroundColor: Color(0xFF707070),
                       textStyle:
                           TextStyle(decoration: TextDecoration.underline)),
-                  child: Text('아이디 찾기'),
+                  child: Text(guides.emailLoginPage.findUsername),
                 ),
                 Text(
                   '|',
@@ -99,7 +103,7 @@ class _LoginState extends State<EmailLoginScreen> {
                       foregroundColor: Color(0xFF707070),
                       textStyle:
                           TextStyle(decoration: TextDecoration.underline)),
-                  child: Text('비밀번호 찾기'),
+                  child: Text(guides.emailLoginPage.findPassword),
                 ),
                 SizedBox(),
               ],

@@ -5,9 +5,6 @@ class LocationResponse {
   final double lat;
   final double lng;
 
-  final String route;
-  final String neighborhood;
-  final String village;
   final String city;
   final String state;
   final String country;
@@ -16,9 +13,6 @@ class LocationResponse {
       {required id,
       required this.lat,
       required this.lng,
-      required this.route,
-      required this.neighborhood,
-      required this.village,
       required this.city,
       required this.state,
       required this.country})
@@ -30,9 +24,6 @@ class LocationResponse {
       id: json['_id'] as String,
       lat: json['lat'] as double,
       lng: json['lng'] as double,
-      route: json['route'] as String,
-      neighborhood: json['neighborhood'] as String,
-      village: json['village'] as String,
       city: json['city'] as String,
       state: json['state'] as String,
       country: json['country'] as String,
@@ -43,7 +34,6 @@ class LocationResponse {
   String get id => _id;
 
   Location toEntity() {
-    return Location(
-        id, lat, lng, route, neighborhood, village, city, state, country);
+    return Location(id, lat, lng, city, state, country);
   }
 }

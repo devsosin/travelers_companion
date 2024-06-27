@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'package:travelers_companion/global/constants/colors.dart';
+import 'package:travelers_companion/global/constants/texts.dart';
 
 class GalleryBaseScreen extends StatelessWidget {
   String title;
@@ -17,10 +19,12 @@ class GalleryBaseScreen extends StatelessWidget {
                     padding: EdgeInsets.only(right: 16.0),
                     // onClick
                     child: Text(
-                      '편집',
+                      guides.updateText,
                       style: TextStyle(
-                          color:
-                              title.contains('기억하기') ? gray3Color : gray1Color),
+                          color: title.contains('기억하기') ||
+                                  title.contains('Cherish')
+                              ? gray3Color
+                              : gray1Color),
                     ))
               ],
             ),

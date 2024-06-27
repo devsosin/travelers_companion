@@ -1,11 +1,13 @@
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_naver_login/flutter_naver_login.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import '../constants/login_platform.dart';
+import 'package:flutter_naver_login/flutter_naver_login.dart';
+
+import 'package:travelers_companion/global/constants/texts.dart';
 import 'package:travelers_companion/global/components/buttons/base_button.dart';
 import 'package:travelers_companion/global/constants/colors.dart';
 
+import '../constants/login_platform.dart';
 import '../controllers/user.dart';
 import '../services/user.dart';
 import '../providers/user.dart';
@@ -43,7 +45,7 @@ class MyPageScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '안녕하세요, $nickname님',
+            guides.myPageText.welcomeText(nickname),
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           SizedBox(
@@ -64,7 +66,7 @@ class MyPageScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '로그인 정보 ${fromLoginPlatform(loginPlatform)}',
+                  '${guides.myPageText.loginInfo} ${fromLoginPlatform(loginPlatform)}',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
                 ),
                 // icon -> context.watch<UserProvider>().loginPlatform
@@ -77,7 +79,7 @@ class MyPageScreen extends StatelessWidget {
           ),
           BaseButtonComp(
               onClicked: () => logout(),
-              label: '로그아웃',
+              label: guides.myPageText.logout,
               iconColor: mainColor,
               bgColor: subColor),
         ],
